@@ -4,7 +4,6 @@ package io.github.alekseyshibayev.synchronousbackendbenchmark.echo.v1;
 
 option java_multiple_files = true;
 option java_package = "io.github.alekseyshibayev.synchronousbackendbenchmark.common.grpc";
-option java_outer_classname = "EchoProto";
 
 service MessageService {
   rpc Echo (EchoRequest) returns (EchoResponse);
