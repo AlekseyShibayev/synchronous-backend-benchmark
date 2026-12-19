@@ -9,7 +9,7 @@ import tools.jackson.databind.json.JsonMapper;
 
 @Component
 @RequiredArgsConstructor
-public class RestMessageClient {
+public class RestMessageClient implements MessageClient {
 
     private static final JsonMapper JSON_MAPPER = JsonMapper.builder().build();
 

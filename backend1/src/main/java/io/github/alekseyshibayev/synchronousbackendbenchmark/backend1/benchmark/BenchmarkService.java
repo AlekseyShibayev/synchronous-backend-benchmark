@@ -1,6 +1,7 @@
 package io.github.alekseyshibayev.synchronousbackendbenchmark.backend1.benchmark;
 
 import io.github.alekseyshibayev.synchronousbackendbenchmark.backend1.client.GrpcMessageClient;
+import io.github.alekseyshibayev.synchronousbackendbenchmark.backend1.client.MessageClient;
 import io.github.alekseyshibayev.synchronousbackendbenchmark.backend1.client.RestMessageClient;
 import io.github.alekseyshibayev.synchronousbackendbenchmark.backend1.message.MessagePayloadFactory;
 import io.github.alekseyshibayev.synchronousbackendbenchmark.common.message.MessagePayload;
@@ -23,21 +24,22 @@ public class BenchmarkService {
     public BenchmarkRun run(Protocol protocol, int count, int itemCount) {
         validateCount(count);
         MessagePayloadFactory.validateItemCount(itemCount);
+        MessageClient client = protocol == Protocol.REST ? restMessageClient : grpcMessageClient;
         String batchId = UUID.randomUUID().toString();
         long totalPayloadBytes = 0;
-        long startNanos = System.nanoTime();
-        try {
-            for (int i = 1; i <= count; i++) {
-                MessagePayload payload = MessagePayloadFactory.create(batchId, i, itemCount);
-                totalPayloadBytes += protocol == Protocol.REST
-                        ? restMessageClient.send(payload)
-                        : grpcMessageClient.send(payload);
+        long totalNanos = 0;
+        for (int i = 1; i <= count; i++) {
+            MessagePayload payload = MessagePayloadFactory.create(batchId, i, itemCount);
+            long callStartNanos = System.nanoTime();
+            try {
+                totalPayloadBytes += client.send(payload);
+            } catch (RuntimeException e) {
+                throw new BenchmarkExecutionException(
+                        "Ошибка вызова backend2 по " + protocol.getDisplayName() + ": " + rootMessage(e), e);
             }
-        } catch (RuntimeException e) {
-            throw new BenchmarkExecutionException(
-                    "Ошибка вызова backend2 по " + protocol.getDisplayName() + ": " + rootMessage(e), e);
+            totalNanos += System.nanoTime() - callStartNanos;
         }
-        double durationMs = (System.nanoTime() - startNanos) / 1_000_000.0;
+        double durationMs = totalNanos / 1_000_000.0;
         return repository.save(new BenchmarkRun(protocol, count, itemCount, durationMs, totalPayloadBytes, Instant.now()));
     }
 

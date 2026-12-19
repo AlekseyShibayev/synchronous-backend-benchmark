@@ -1,7 +1,6 @@
 package io.github.alekseyshibayev.synchronousbackendbenchmark.backend1.client;
 
 import io.github.alekseyshibayev.synchronousbackendbenchmark.common.grpc.EchoRequest;
-import io.github.alekseyshibayev.synchronousbackendbenchmark.common.grpc.EchoResponse;
 import io.github.alekseyshibayev.synchronousbackendbenchmark.common.grpc.MessageItem;
 import io.github.alekseyshibayev.synchronousbackendbenchmark.common.grpc.MessageServiceGrpc;
 import io.github.alekseyshibayev.synchronousbackendbenchmark.common.message.MessagePayload;
@@ -11,7 +10,7 @@ import org.springframework.stereotype.Component;
 
 @Component
 @RequiredArgsConstructor
-public class GrpcMessageClient {
+public class GrpcMessageClient implements MessageClient {
 
     private static final long DEADLINE_SECONDS = 10;
 
@@ -19,10 +18,7 @@ public class GrpcMessageClient {
 
     public int send(MessagePayload payload) {
         EchoRequest request = toRequest(payload);
-        EchoResponse response = stub.withDeadlineAfter(DEADLINE_SECONDS, TimeUnit.SECONDS).echo(request);
-        if (!payload.externalId().equals(response.getExternalId()) || !payload.text().equals(response.getText())) {
-            throw new IllegalStateException("backend2 вернул неожиданный echo-ответ");
-        }
+        stub.withDeadlineAfter(DEADLINE_SECONDS, TimeUnit.SECONDS).echo(request);
         return request.getSerializedSize();
     }
 

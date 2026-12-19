@@ -11,11 +11,10 @@ import org.springframework.web.client.RestClient;
 public class RestClientConfig {
 
     @Bean
-    public RestClient backend2RestClient(RestClient.Builder builder,
-                                         @Value("${app.backend2.rest-url:http://localhost:8081}") String baseUrl) {
+    public RestClient backend2RestClient(@Value("${app.backend2.rest-url:http://localhost:8081}") String baseUrl) {
         SimpleClientHttpRequestFactory requestFactory = new SimpleClientHttpRequestFactory();
         requestFactory.setConnectTimeout(Duration.ofSeconds(2));
         requestFactory.setReadTimeout(Duration.ofSeconds(2));
-        return builder.baseUrl(baseUrl).requestFactory(requestFactory).build();
+        return RestClient.builder().baseUrl(baseUrl).requestFactory(requestFactory).build();
     }
 }
