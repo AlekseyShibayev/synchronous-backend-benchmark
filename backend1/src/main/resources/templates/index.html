@@ -41,17 +41,6 @@
 
         <section class="card results-card">
             <h2>Результаты замеров</h2>
-            <div class="compare" th:if="${latestRest != null or latestGrpc != null}">
-                <div class="metric metric-rest" th:if="${latestRest != null}">
-                    <div class="metric-label">REST · <span th:text="${latestRest.requestCount}">10</span> сообщений</div>
-                    <div class="metric-value"><span th:text="${latestRest.durationMs}">42.500</span> мс · <span th:text="${latestRest.payloadBytes}">1110</span> Б</div>
-                </div>
-                <div class="metric metric-grpc" th:if="${latestGrpc != null}">
-                    <div class="metric-label">gRPC · <span th:text="${latestGrpc.requestCount}">10</span> сообщений</div>
-                    <div class="metric-value"><span th:text="${latestGrpc.durationMs}">18.200</span> мс · <span th:text="${latestGrpc.payloadBytes}">480</span> Б</div>
-                </div>
-            </div>
-            <p class="verdict" th:if="${comparisonText != null}" th:text="${comparisonText}">gRPC быстрее в 2,3× · данных меньше на 57%</p>
             <div class="table-wrap">
                 <table class="results">
                     <thead>
