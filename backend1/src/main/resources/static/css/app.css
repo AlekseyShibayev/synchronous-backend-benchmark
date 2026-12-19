@@ -438,16 +438,6 @@ button:focus-visible,
     stroke-dasharray: 6 5;
 }
 
-.wire-line.default-rest {
-    stroke: var(--rest);
-    marker-end: url(#ar);
-}
-
-.wire-line.default-grpc {
-    stroke: var(--grpc);
-    marker-end: url(#ag);
-}
-
 .wire-pulse {
     fill: none;
     stroke: #fff;
@@ -493,10 +483,6 @@ button:focus-visible,
 .wire-label {
     fill: var(--muted);
     font-size: 12px;
-}
-
-.wire-label.label-rest {
-    fill: var(--rest);
 }
 
 .topology.running #active-protocol-label {
