@@ -8,9 +8,11 @@ spring:
     url: ${DB_URL:jdbc:postgresql://localhost:5432/benchmark1}
     username: ${DB_USERNAME:benchmark}
     password: ${DB_PASSWORD:benchmark}
+  liquibase:
+    change-log: classpath:db/changelog/db.changelog-master.yaml
   jpa:
     hibernate:
-      ddl-auto: update
+      ddl-auto: none
     open-in-view: false
 
 management:
@@ -20,7 +22,8 @@ management:
         include: health
 
 app:
-  display-zone: ${APP_DISPLAY_ZONE:Europe/Moscow}
+  benchmark:
+    batch-timeout: ${BENCHMARK_BATCH_TIMEOUT:PT1M}
   backend2:
     rest-url: ${BACKEND2_REST_URL:http://localhost:8081}
     grpc:

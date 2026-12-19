@@ -100,6 +100,78 @@ function escapeHtml(value) {
         .replaceAll("'", '&#39;');
 }
 
+function formatLocalTime(iso) {
+    const date = new Date(iso);
+    if (Number.isNaN(date.getTime())) {
+        return iso;
+    }
+    const pad = (value) => String(value).padStart(2, '0');
+    return `${pad(date.getHours())}:${pad(date.getMinutes())}:${pad(date.getSeconds())}`;
+}
+
+function applyLocalTimes(root = document) {
+    root.querySelectorAll('.run-time[data-utc]').forEach((cell) => {
+        cell.textContent = formatLocalTime(cell.dataset.utc);
+    });
+}
+
+function historyRowHtml(row) {
+    return `<tr>
+        <td class="run-time" data-utc="${escapeHtml(row.createdAt)}">${escapeHtml(formatLocalTime(row.createdAt))}</td>
+        <td>${escapeHtml(row.requestCount)}</td>
+        <td>${escapeHtml(row.itemCount)}</td>
+        <td>${escapeHtml(row.durationMs)}</td>
+        <td title="${escapeHtml(row.payloadBytes)} байт">${escapeHtml(row.payloadKb)}</td>
+    </tr>`;
+}
+
+function initHistoryScroll() {
+    document.querySelectorAll('.table-wrap[data-protocol]').forEach((wrap) => {
+        let loading = false;
+        const loadMore = async () => {
+            if (loading || wrap.dataset.hasNext !== 'true') {
+                return;
+            }
+            loading = true;
+            try {
+                const nextCreatedAt = wrap.dataset.nextCreatedAt || '';
+                const nextId = wrap.dataset.nextId || '';
+                const protocol = wrap.dataset.protocol;
+                let url = `/api/history?protocol=${encodeURIComponent(protocol)}&size=10`;
+                if (nextCreatedAt && nextId) {
+                    url += `&cursorCreatedAt=${encodeURIComponent(nextCreatedAt)}&cursorId=${encodeURIComponent(nextId)}`;
+                }
+                const response = await fetch(url, {headers: {'Accept': 'application/json'}});
+                if (!response.ok) {
+                    throw new Error('HTTP ' + response.status);
+                }
+                const data = await response.json();
+                const tbody = wrap.querySelector('tbody');
+                const emptyRow = tbody.querySelector('.empty');
+                if (emptyRow) {
+                    emptyRow.remove();
+                }
+                tbody.insertAdjacentHTML('beforeend', data.rows.map(historyRowHtml).join(''));
+                wrap.dataset.nextCreatedAt = data.nextCreatedAt || '';
+                wrap.dataset.nextId = data.nextId != null ? String(data.nextId) : '';
+                wrap.dataset.hasNext = String(Boolean(data.hasNext && data.nextCreatedAt && data.nextId != null));
+            } catch (ignored) {
+                // Временная ошибка: оставляем hasNext, чтобы повторить при следующей прокрутке.
+            } finally {
+                loading = false;
+            }
+        };
+        wrap.addEventListener('scroll', () => {
+            if (wrap.scrollTop + wrap.clientHeight >= wrap.scrollHeight - 16) {
+                loadMore();
+            }
+        });
+        if (wrap.dataset.hasNext === 'true' && wrap.scrollHeight <= wrap.clientHeight + 1) {
+            loadMore();
+        }
+    });
+}
+
 function highlightJsonLine(line) {
     const tokenPattern = /("(?:\\.|[^"\\])*")(\s*:)?|(-?\b\d+(?:\.\d+)?(?:[eE][+-]?\d+)?\b)|\b(true|false|null)\b|([{}\[\],:])/g;
     let result = '';
@@ -220,8 +292,8 @@ async function runBenchmark(protocol) {
     let count = null;
     if (rawValue !== '') {
         count = Number(rawValue);
-        if (!Number.isInteger(count)) {
-            showError('Количество сообщений должно быть целым числом от 1 до 10000');
+        if (!Number.isInteger(count) || count < 1 || count > 1000) {
+            showError('Количество сообщений должно быть целым числом от 1 до 1000');
             return;
         }
     }
@@ -229,7 +301,7 @@ async function runBenchmark(protocol) {
     let itemCount = null;
     if (rawItemValue !== '') {
         itemCount = Number(rawItemValue);
-        if (!Number.isInteger(itemCount)) {
+        if (!Number.isInteger(itemCount) || itemCount < 1 || itemCount > 1000) {
             showError('Количество элементов в сообщении должно быть целым числом от 1 до 1000');
             return;
         }
@@ -245,16 +317,7 @@ async function runBenchmark(protocol) {
             body: JSON.stringify({protocol: protocol, count: count, itemCount: itemCount})
         });
         if (!response.ok) {
-            let message = 'Ошибка выполнения запроса';
-            try {
-                const body = await response.json();
-                if (body && body.message) {
-                    message = body.message;
-                }
-            } catch (ignored) {
-                // Ответ без JSON — показываем общий текст ошибки.
-            }
-            showError(message);
+            showError('Ошибка выполнения запроса: HTTP ' + response.status);
             return;
         }
         succeeded = true;
@@ -273,4 +336,6 @@ async function runBenchmark(protocol) {
 document.addEventListener('DOMContentLoaded', () => {
     restoreFormValues();
     loadPreview();
+    applyLocalTimes();
+    initHistoryScroll();
 });

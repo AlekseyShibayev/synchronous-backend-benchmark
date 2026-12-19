@@ -1,6 +1,6 @@
 package io.github.alekseyshibayev.synchronousbackendbenchmark.backend2.grpc;
 
-import io.github.alekseyshibayev.synchronousbackendbenchmark.backend2.message.Message;
+import io.github.alekseyshibayev.synchronousbackendbenchmark.backend2.entity.Message;
 import io.github.alekseyshibayev.synchronousbackendbenchmark.backend2.message.MessageService;
 import io.github.alekseyshibayev.synchronousbackendbenchmark.common.grpc.EchoRequest;
 import io.github.alekseyshibayev.synchronousbackendbenchmark.common.grpc.EchoResponse;
@@ -21,12 +21,6 @@ public class MessageGrpcService extends MessageServiceGrpc.MessageServiceImplBas
 
     @Override
     public void echo(EchoRequest request, StreamObserver<EchoResponse> responseObserver) {
-        if (request.getExternalId().isBlank() || request.getText().isBlank() || !hasValidItems(request)) {
-            responseObserver.onError(Status.INVALID_ARGUMENT
-                    .withDescription("external_id, text и элементы items не должны быть пустыми")
-                    .asRuntimeException());
-            return;
-        }
         try {
             List<MessageItem> items = request.getItemsList().stream()
                     .map(item -> new MessageItem(item.getKey(), item.getValue()))
@@ -39,19 +33,16 @@ public class MessageGrpcService extends MessageServiceGrpc.MessageServiceImplBas
                     .build();
             responseObserver.onNext(response);
             responseObserver.onCompleted();
+        } catch (IllegalArgumentException e) {
+            responseObserver.onError(Status.INVALID_ARGUMENT
+                    .withDescription(e.getMessage())
+                    .withCause(e)
+                    .asRuntimeException());
         } catch (RuntimeException e) {
             responseObserver.onError(Status.INTERNAL
                     .withDescription("Не удалось обработать сообщение")
                     .withCause(e)
                     .asRuntimeException());
         }
-    }
-
-    private static boolean hasValidItems(EchoRequest request) {
-        if (request.getItemsCount() == 0) {
-            return false;
-        }
-        return request.getItemsList().stream()
-                .allMatch(item -> !item.getKey().isBlank() && !item.getValue().isBlank());
     }
 }

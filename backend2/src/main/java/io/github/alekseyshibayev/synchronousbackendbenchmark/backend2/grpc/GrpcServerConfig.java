@@ -10,7 +10,7 @@ import org.springframework.context.annotation.Configuration;
 @Configuration
 public class GrpcServerConfig {
 
-    @Bean(destroyMethod = "shutdown")
+    @Bean
     public Server grpcServer(@Value("${app.grpc.port:9090}") int port, MessageGrpcService messageGrpcService)
             throws IOException {
         return NettyServerBuilder.forPort(port)

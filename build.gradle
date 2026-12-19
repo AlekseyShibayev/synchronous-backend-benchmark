@@ -57,6 +57,7 @@ configure(subprojects.findAll { it.name.startsWith('backend') }) {
         implementation 'org.springframework.boot:spring-boot-starter-data-jpa'
         implementation 'org.springframework.boot:spring-boot-starter-validation'
         implementation 'org.springframework.boot:spring-boot-starter-actuator'
+        implementation 'org.springframework.boot:spring-boot-starter-liquibase'
         runtimeOnly 'org.postgresql:postgresql'
 
         implementation project(':common')
@@ -70,23 +71,24 @@ configure(subprojects.findAll { it.name.startsWith('backend') }) {
         generatorName = 'spring'
         inputSpec = "${project.projectDir}/src/main/resources/openapi/${project.name}-api.yaml"
         outputDir = project.layout.buildDirectory.dir('generated-sources/openapi').get().asFile.absolutePath
-        apiPackage = "io.github.alekseyshibayev.synchronousbackendbenchmark.${project.name}.api"
-        modelPackage = "io.github.alekseyshibayev.synchronousbackendbenchmark.${project.name}.api.model"
+        apiPackage = "io.github.alekseyshibayev.synchronousbackendbenchmark.${project.name}.controller"
+        modelPackage = "io.github.alekseyshibayev.synchronousbackendbenchmark.${project.name}.model"
         generateApiTests = false
         generateModelTests = false
         generateApiDocumentation = false
         generateModelDocumentation = false
         globalProperties = [apis: '', models: '', supportingFiles: 'false']
         configOptions = [
-                interfaceOnly         : 'true',
-                useSpringBoot4        : 'true',
-                useJackson3           : 'true',
-                useBeanValidation     : 'true',
-                useTags               : 'true',
-                skipDefaultInterface  : 'true',
-                openApiNullable       : 'false',
-                documentationProvider : 'none',
-                annotationLibrary     : 'none'
+                interfaceOnly                  : 'true',
+                useSpringBoot4                 : 'true',
+                useJackson3                    : 'true',
+                useBeanValidation              : 'false',
+                useTags                        : 'true',
+                skipDefaultInterface           : 'true',
+                openApiNullable                : 'false',
+                documentationProvider          : 'none',
+                annotationLibrary              : 'none',
+                additionalModelTypeAnnotations : '@lombok.Data\n@lombok.experimental.Accessors(chain = true, fluent = true)'
         ]
     }
 
@@ -95,6 +97,12 @@ configure(subprojects.findAll { it.name.startsWith('backend') }) {
             java {
                 srcDir project.layout.buildDirectory.dir('generated-sources/openapi/src/main/java')
             }
+        }
+    }
+
+    tasks.named('openApiGenerate') {
+        doFirst {
+            delete project.layout.buildDirectory.dir('generated-sources/openapi')
         }
     }
 

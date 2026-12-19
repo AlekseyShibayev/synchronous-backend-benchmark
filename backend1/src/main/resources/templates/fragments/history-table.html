@@ -1,12 +1,13 @@
 <!DOCTYPE html>
 <html lang="ru" xmlns:th="http://www.thymeleaf.org">
 <body>
-<section th:fragment="historyTable(badgeClass, badgeText, title, ariaLabel, history, emptyText)" class="table-panel">
+<section th:fragment="historyTable(badgeClass, badgeText, title, ariaLabel, history, emptyText, protocol, hasNext, nextCreatedAt, nextId)" class="table-panel">
     <div class="table-panel-head">
         <span class="badge" th:classappend="${badgeClass}" th:text="${badgeText}">REST</span>
         <h3 th:text="${title}">Последние запуски REST</h3>
     </div>
-    <div class="table-wrap" role="region" th:aria-label="${ariaLabel}" tabindex="0">
+    <div class="table-wrap" role="region" th:aria-label="${ariaLabel}" tabindex="0"
+         th:attr="data-protocol=${protocol},data-has-next=${hasNext},data-next-created-at=${nextCreatedAt},data-next-id=${nextId}">
         <table class="results">
             <thead>
             <tr>
@@ -19,10 +20,10 @@
             </thead>
             <tbody>
             <tr th:each="row : ${history}">
-                <td th:text="${row.time}">21:53:54</td>
+                <td class="run-time" th:attr="data-utc=${row.createdAt}" th:text="${row.createdAt}">21:53:54</td>
                 <td th:text="${row.requestCount}">10</td>
                 <td th:text="${row.itemCount}">100</td>
-                <td th:text="${row.durationMs}">42.500</td>
+                <td th:text="${row.durationMs}">42</td>
                 <td th:text="${row.payloadKb}" th:title="${row.payloadBytes + ' байт'}">0.0</td>
             </tr>
             <tr th:if="${#lists.isEmpty(history)}">

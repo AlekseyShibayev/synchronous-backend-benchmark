@@ -22,11 +22,11 @@
 
 #### Scenario: Некорректное тело запроса
 - **WHEN** в `POST /api/messages` передано пустое или отсутствующее поле `text`
-- **THEN** `backend2` отвечает HTTP 400 и не сохраняет сообщение
+- **THEN** `backend2` отвечает HTTP 500 и не сохраняет сообщение
 
 #### Scenario: Некорректная коллекция
 - **WHEN** в `POST /api/messages` передана отсутствующая, пустая или содержащая пустые `key`/`value` коллекция `items`
-- **THEN** `backend2` отвечает HTTP 400 и не сохраняет сообщение
+- **THEN** `backend2` отвечает HTTP 500 и не сохраняет сообщение
 
 ### Requirement: Обработка сообщения по gRPC
 `backend2` SHALL обслуживать унарный gRPC-метод `MessageService.Echo`, принимающий `EchoRequest` с `external_id`, `text` и repeated-коллекцией `items` (элементы `MessageItem` с полями `key` и `value`), сохранять сообщение вместе с элементами коллекции в БД `backend2` и возвращать echo-ответ с тем же идентификатором и текстом.

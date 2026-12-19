@@ -22,9 +22,9 @@
                 <div class="field">
                     <div class="field-head">
                         <label for="count">Количество сообщений</label>
-                        <span class="field-range">1–10000</span>
+                        <span class="field-range">1–1000</span>
                     </div>
-                    <input id="count" name="count" type="number" min="1" max="10000" step="1" value="10">
+                    <input id="count" name="count" type="number" min="1" max="1000" step="1" value="10">
                 </div>
                 <div class="field">
                     <div class="field-head">
@@ -50,10 +50,12 @@
             <div class="results-grid">
                 <section th:replace="~{fragments/history-table :: historyTable(
                         'badge-rest', 'REST', 'Последние запуски REST', 'Результаты замеров REST',
-                        ${restHistory}, 'Запусков REST пока нет — запустите первую пачку.')}"></section>
+                        ${restHistory}, 'Запусков REST пока нет — запустите первую пачку.',
+                        'REST', ${restHasNext}, ${restNextCreatedAt}, ${restNextId})}"></section>
                 <section th:replace="~{fragments/history-table :: historyTable(
                         'badge-grpc', 'gRPC', 'Последние запуски gRPC', 'Результаты замеров gRPC',
-                        ${grpcHistory}, 'Запусков gRPC пока нет — запустите первую пачку.')}"></section>
+                        ${grpcHistory}, 'Запусков gRPC пока нет — запустите первую пачку.',
+                        'GRPC', ${grpcHasNext}, ${grpcNextCreatedAt}, ${grpcNextId})}"></section>
             </div>
         </section>
 

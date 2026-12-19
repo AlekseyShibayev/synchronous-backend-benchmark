@@ -3,8 +3,10 @@ info:
   title: Synchronous Backend Benchmark — backend1 API
   version: 0.0.1
   description: REST API для запуска замеров синхронной пачки сообщений в backend2 и предпросмотра отправляемых сообщений.
+
 servers:
   - url: /
+
 paths:
   /api/benchmark-runs:
     post:
@@ -26,18 +28,48 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/BenchmarkRunResponse'
-        '400':
-          description: Некорректный запрос
+
+  /api/history:
+    get:
+      tags:
+        - history
+      operationId: getHistory
+      summary: Получить страницу истории замеров
+      parameters:
+        - name: protocol
+          in: query
+          required: true
+          description: Протокол синхронного вызова backend2 — REST или GRPC
+          schema:
+            type: string
+        - name: cursorCreatedAt
+          in: query
+          required: false
+          description: Момент создания последнего замера предыдущей страницы в формате ISO-8601
+          schema:
+            type: string
+        - name: cursorId
+          in: query
+          required: false
+          description: Идентификатор последнего замера предыдущей страницы
+          schema:
+            type: integer
+            format: int64
+        - name: size
+          in: query
+          required: false
+          schema:
+            type: integer
+            format: int32
+            default: 10
+      responses:
+        '200':
+          description: Страница истории замеров
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ErrorResponse'
-        '502':
-          description: Ошибка вызова backend2
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorResponse'
+                $ref: '#/components/schemas/HistoryPageResponse'
+
   /api/payload-preview:
     get:
       tags:
@@ -53,8 +85,6 @@ paths:
           schema:
             type: integer
             format: int32
-            minimum: 1
-            maximum: 1000
             default: 100
       responses:
         '200':
@@ -63,14 +93,59 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/PayloadPreviewResponse'
-        '400':
-          description: Некорректный запрос
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorResponse'
+
 components:
   schemas:
+    HistoryRowResponse:
+      type: object
+      required:
+        - createdAt
+        - requestCount
+        - itemCount
+        - durationMs
+        - payloadBytes
+        - payloadKb
+      properties:
+        createdAt:
+          type: string
+          description: Момент запуска в формате ISO-8601 (UTC)
+        requestCount:
+          type: integer
+          format: int32
+        itemCount:
+          type: integer
+          format: int32
+        durationMs:
+          type: integer
+          format: int64
+        payloadBytes:
+          type: integer
+          format: int64
+        payloadKb:
+          type: string
+
+    HistoryPageResponse:
+      type: object
+      required:
+        - rows
+        - hasNext
+      properties:
+        rows:
+          type: array
+          items:
+            $ref: '#/components/schemas/HistoryRowResponse'
+        hasNext:
+          type: boolean
+        nextCreatedAt:
+          type: string
+          nullable: true
+          description: Момент создания последнего замера страницы для следующего запроса
+        nextId:
+          type: integer
+          format: int64
+          nullable: true
+          description: Идентификатор последнего замера страницы для следующего запроса
+
     PayloadPreviewResponse:
       type: object
       required:
@@ -108,12 +183,7 @@ components:
         grpcMethod:
           type: string
           description: Полное имя gRPC-метода
-    BenchmarkProtocol:
-      type: string
-      description: Протокол синхронного вызова backend2
-      enum:
-        - REST
-        - GRPC
+
     BenchmarkRunRequest:
       type: object
       required:
@@ -122,12 +192,13 @@ components:
         - itemCount
       properties:
         protocol:
-          $ref: '#/components/schemas/BenchmarkProtocol'
+          type: string
+          description: Протокол синхронного вызова backend2 — REST или GRPC
         count:
           type: integer
           format: int32
           minimum: 1
-          maximum: 10000
+          maximum: 1000
           description: Количество сообщений в пачке
         itemCount:
           type: integer
@@ -135,6 +206,7 @@ components:
           minimum: 1
           maximum: 1000
           description: Количество элементов в коллекции items каждого сообщения
+
     BenchmarkRunResponse:
       type: object
       required:
@@ -150,7 +222,8 @@ components:
           type: integer
           format: int64
         protocol:
-          $ref: '#/components/schemas/BenchmarkProtocol'
+          type: string
+          description: Протокол синхронного вызова backend2 — REST или GRPC
         requestCount:
           type: integer
           format: int32
@@ -159,8 +232,8 @@ components:
           format: int32
           description: Количество элементов коллекции items в каждом сообщении пачки
         durationMs:
-          type: number
-          format: double
+          type: integer
+          format: int64
           description: Время выполнения пачки в миллисекундах
         payloadBytes:
           type: integer
@@ -169,11 +242,3 @@ components:
         createdAt:
           type: string
           description: Момент сохранения замера в формате ISO-8601
-    ErrorResponse:
-      type: object
-      required:
-        - message
-      properties:
-        message:
-          type: string
-          description: Понятное пользователю описание ошибки

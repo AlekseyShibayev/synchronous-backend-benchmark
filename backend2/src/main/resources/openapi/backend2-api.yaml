@@ -26,12 +26,6 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/MessageResponse'
-        '400':
-          description: Некорректное тело запроса
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorResponse'
 components:
   schemas:
     MessageRequest:
@@ -92,11 +86,3 @@ components:
         processedAt:
           type: string
           description: Момент обработки в формате ISO-8601
-    ErrorResponse:
-      type: object
-      required:
-        - message
-      properties:
-        message:
-          type: string
-          description: Понятное пользователю описание ошибки
