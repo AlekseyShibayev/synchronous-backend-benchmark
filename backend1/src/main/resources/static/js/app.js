@@ -2,6 +2,40 @@ const errorBox = document.getElementById('error');
 const topology = document.getElementById('request-flow');
 const protocolLabel = document.getElementById('active-protocol-label');
 const DEFAULT_PROTOCOL_LABEL = protocolLabel ? protocolLabel.innerHTML : 'REST / gRPC';
+const COUNT_STORAGE_KEY = 'benchmark.count';
+const ITEM_COUNT_STORAGE_KEY = 'benchmark.itemCount';
+
+function saveFormValues() {
+    try {
+        const countInput = document.getElementById('count');
+        const itemInput = document.getElementById('item-count');
+        if (countInput) {
+            sessionStorage.setItem(COUNT_STORAGE_KEY, countInput.value);
+        }
+        if (itemInput) {
+            sessionStorage.setItem(ITEM_COUNT_STORAGE_KEY, itemInput.value);
+        }
+    } catch (ignored) {
+        // Хранилище недоступно — после перезагрузки останутся значения по умолчанию.
+    }
+}
+
+function restoreFormValues() {
+    try {
+        const countInput = document.getElementById('count');
+        const itemInput = document.getElementById('item-count');
+        const savedCount = sessionStorage.getItem(COUNT_STORAGE_KEY);
+        const savedItemCount = sessionStorage.getItem(ITEM_COUNT_STORAGE_KEY);
+        if (countInput && savedCount !== null) {
+            countInput.value = savedCount;
+        }
+        if (itemInput && savedItemCount !== null) {
+            itemInput.value = savedItemCount;
+        }
+    } catch (ignored) {
+        // Хранилище недоступно — используем значения по умолчанию.
+    }
+}
 
 function showError(message) {
     errorBox.textContent = message;
@@ -227,6 +261,7 @@ async function runBenchmark(protocol) {
             return;
         }
         succeeded = true;
+        saveFormValues();
         window.location.reload();
     } catch (error) {
         showError('Не удалось обратиться к backend1: ' + error.message);
@@ -239,5 +274,6 @@ async function runBenchmark(protocol) {
 }
 
 document.addEventListener('DOMContentLoaded', () => {
+    restoreFormValues();
     loadPreview();
 });
