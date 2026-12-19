@@ -20,11 +20,17 @@
             <h2 class="sr-only">Параметры запуска</h2>
             <div class="fields">
                 <div class="field">
-                    <label for="count">Количество сообщений</label>
+                    <div class="field-head">
+                        <label for="count">Количество сообщений</label>
+                        <span class="field-range">1–10000</span>
+                    </div>
                     <input id="count" name="count" type="number" min="1" max="10000" step="1" value="10">
                 </div>
                 <div class="field">
-                    <label for="item-count">Количество элементов в сообщении</label>
+                    <div class="field-head">
+                        <label for="item-count">Количество элементов в сообщении</label>
+                        <span class="field-range">1–1000</span>
+                    </div>
                     <input id="item-count" name="itemCount" type="number" min="1" max="1000" step="1" value="100">
                 </div>
             </div>
