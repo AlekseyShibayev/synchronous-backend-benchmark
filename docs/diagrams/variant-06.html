@@ -1,0 +1,61 @@
+<!DOCTYPE html><html lang="ru"><head><meta charset="UTF-8"><title>06 Компактная топология и легенда</title>
+<link rel="stylesheet" href="base.css">
+<style>
+.chip { position: absolute; border: 1.5px solid var(--border-strong); border-radius: 22px; padding: 10px 20px; background: #fff; font-weight: 700; font-size: 15px; text-align: center; width: 180px; z-index: 2; }
+.chip small { display: block; font-weight: 400; font-size: 11px; color: var(--muted); margin-top: 2px; }
+.chip.main { border-color: #1c2333; box-shadow: 0 0 0 3px #eef1f5; }
+.legend { position: absolute; left: 40px; right: 40px; bottom: 28px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+.lg { border: 1px solid var(--border); border-radius: 8px; padding: 10px 14px; font-size: 12px; color: var(--muted); background: #fbfcfe; }
+.lg b { display: block; color: var(--text); font-size: 12px; margin-bottom: 2px; }
+svg.wires { position: absolute; inset: 0; }
+.lbl { position: absolute; font-size: 11px; color: var(--muted); background: #fff; padding: 1px 5px; z-index: 3; border-radius: 4px; }
+.badge-n { position: absolute; width: 20px; height: 20px; border-radius: 50%; background: #1c2333; color: #fff; font-size: 11px; font-weight: 700; display: flex; align-items: center; justify-content: center; z-index: 4; box-shadow: 0 0 0 3px #fff; }
+</style></head><body><div class="shot">
+<div class="head"><span class="num">06</span><h1>Компактная топология и легенда</h1><p class="desc">Одна строка узлов-«пилюль», роли протоколов вынесены в легенду снизу — занимает меньше всего места.</p></div>
+<div class="canvas">
+  <svg class="wires" width="1200" height="600" viewBox="0 0 1200 600">
+    <defs>
+      <marker id="ar" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 Z" fill="#2563eb"/></marker>
+      <marker id="ag" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 Z" fill="#0b7a5c"/></marker>
+      <marker id="am" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 Z" fill="#556176"/></marker>
+    </defs>
+    <!-- browser (40..220) -> b1 (400..580) -->
+    <line x1="222" y1="228" x2="395" y2="228" stroke="#2563eb" stroke-width="2.2" marker-end="url(#ar)"/>
+    <line x1="395" y1="258" x2="222" y2="258" stroke="#556176" stroke-width="2" stroke-dasharray="6 5" marker-end="url(#am)"/>
+    <!-- b1 -> b2 (720..900) -->
+    <line x1="582" y1="228" x2="715" y2="228" stroke="#2563eb" stroke-width="2.2" marker-end="url(#ar)"/>
+    <line x1="715" y1="258" x2="582" y2="258" stroke="#0b7a5c" stroke-width="2.2" stroke-dasharray="6 5" marker-end="url(#ag)"/>
+    <!-- b2 (720..900) -> db2 (990..1170) -->
+    <line x1="902" y1="228" x2="985" y2="228" stroke="#556176" stroke-width="2" marker-end="url(#am)"/>
+    <line x1="985" y1="258" x2="902" y2="258" stroke="#556176" stroke-width="2" stroke-dasharray="6 5" marker-end="url(#am)"/>
+    <!-- b1 (y 200..266) <-> db1 (top 350) -->
+    <line x1="468" y1="272" x2="468" y2="345" stroke="#556176" stroke-width="2" marker-end="url(#am)"/>
+    <line x1="512" y1="345" x2="512" y2="272" stroke="#556176" stroke-width="2" stroke-dasharray="6 5" marker-end="url(#am)"/>
+  </svg>
+  <div class="chip" style="left:40px;top:200px"><b>Браузер</b><small>Thymeleaf + fetch</small></div>
+  <div class="chip main" style="left:400px;top:200px"><b>backend1</b><small>UI · REST API · бенчмарк</small></div>
+  <div class="chip" style="left:400px;top:350px"><b>db1</b><small>история замеров</small></div>
+  <div class="chip" style="left:720px;top:200px"><b>backend2</b><small>REST + gRPC echo</small></div>
+  <div class="chip" style="left:990px;top:200px"><b>db2</b><small>сообщения</small></div>
+  <span class="lbl" style="left:226px;top:196px;color:#2563eb">HTTP-запрос</span>
+  <span class="lbl" style="left:216px;top:266px">HTML / JSON</span>
+  <span class="lbl" style="left:558px;top:174px"><span class="tag rest">REST</span> / <span class="tag grpc">gRPC</span></span>
+  <span class="lbl" style="left:552px;top:266px">echo-ответ</span>
+  <span class="lbl" style="left:892px;top:196px">SQL save</span>
+  <span class="lbl" style="left:532px;top:292px">SQL история</span>
+  <span class="lbl" style="left:348px;top:302px">подтверждение</span>
+  <span class="badge-n" style="left:298px;top:218px">1</span>
+  <span class="badge-n" style="left:638px;top:218px">2</span>
+  <span class="badge-n" style="left:933px;top:218px">3</span>
+  <span class="badge-n" style="left:933px;top:248px">4</span>
+  <span class="badge-n" style="left:638px;top:248px">5</span>
+  <span class="badge-n" style="left:458px;top:300px">6</span>
+  <span class="badge-n" style="left:502px;top:300px">7</span>
+  <span class="badge-n" style="left:298px;top:248px">8</span>
+  <div class="legend">
+    <div class="lg"><b>Время</b>Измеряется на backend1 вокруг пачки последовательных вызовов backend2.</div>
+    <div class="lg"><b>Размер данных</b>Только полезная нагрузка запросов: JSON-тело или <span class="mono">EchoRequest</span>.</div>
+    <div class="lg"><b>Протокол</b>REST — синий (<span class="mono">POST /api/messages</span>), gRPC — зелёный (<span class="mono">MessageService/Echo</span>).</div>
+  </div>
+</div>
+</div></body></html>

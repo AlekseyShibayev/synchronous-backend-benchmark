@@ -1,0 +1,53 @@
+<!DOCTYPE html><html lang="ru"><head><meta charset="UTF-8"><title>02 Диаграмма последовательности</title>
+<link rel="stylesheet" href="base.css">
+<style>
+.canvas { padding: 0; }
+.life { position: absolute; top: 34px; width: 180px; text-align: center; }
+.life .node { padding: 10px; position: relative; z-index: 2; }
+.step { position: absolute; font-size: 11px; font-weight: 600; background: #fff; padding: 1px 7px; border-radius: 4px; transform: translateX(-50%); white-space: nowrap; z-index: 3; }
+.step.rest { color: var(--rest); border: 1px solid #c9d8ff; background: var(--rest-soft); }
+.step.grpc { color: var(--grpc); border: 1px solid #b8e0d2; background: var(--grpc-soft); }
+.step.db { color: var(--muted); border: 1px solid var(--border); }
+.note { position: absolute; right: 20px; bottom: 18px; font-size: 11px; color: var(--muted); }
+</style></head><body><div class="shot">
+<div class="head"><span class="num">02</span><h1>Диаграмма последовательности</h1><p class="desc">UML-стиль: вертикальные линии жизни и нумерованные шаги одного запуска; запись в db1 — самовызов backend1.</p></div>
+<div class="canvas">
+  <svg width="1200" height="600" style="position:absolute;inset:0" viewBox="0 0 1200 600">
+    <defs>
+      <marker id="ar" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 Z" fill="#2563eb"/></marker>
+      <marker id="ag" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 Z" fill="#0b7a5c"/></marker>
+      <marker id="am" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 Z" fill="#556176"/></marker>
+    </defs>
+    <line x1="130" y1="76" x2="130" y2="592" stroke="#cfd5df" stroke-width="1.5"/>
+    <line x1="410" y1="76" x2="410" y2="592" stroke="#cfd5df" stroke-width="1.5"/>
+    <line x1="760" y1="76" x2="760" y2="592" stroke="#cfd5df" stroke-width="1.5"/>
+    <line x1="1080" y1="76" x2="1080" y2="592" stroke="#cfd5df" stroke-width="1.5"/>
+    <!-- 1 browser -> backend1 -->
+    <line x1="130" y1="168" x2="403" y2="168" stroke="#2563eb" stroke-width="2.2" marker-end="url(#ar)"/>
+    <!-- 2 backend1 -> backend2 -->
+    <line x1="410" y1="228" x2="753" y2="228" stroke="#2563eb" stroke-width="2.2" marker-end="url(#ar)"/>
+    <!-- 3 backend2 -> db2 -->
+    <line x1="760" y1="288" x2="1073" y2="288" stroke="#556176" stroke-width="2.2" marker-end="url(#am)"/>
+    <!-- 4 db2 -> backend2 -->
+    <line x1="1080" y1="348" x2="767" y2="348" stroke="#556176" stroke-width="2.2" stroke-dasharray="6 5" marker-end="url(#am)"/>
+    <!-- 5 backend2 -> backend1 echo -->
+    <line x1="760" y1="408" x2="417" y2="408" stroke="#0b7a5c" stroke-width="2.2" stroke-dasharray="6 5" marker-end="url(#ag)"/>
+    <!-- 6 self-call db1 on backend1 -->
+    <path d="M 418 470 H 520 V 508 H 418" fill="none" stroke="#556176" stroke-width="2" stroke-dasharray="6 5" marker-end="url(#am)"/>
+    <!-- 7 backend1 -> browser -->
+    <line x1="410" y1="552" x2="137" y2="552" stroke="#556176" stroke-width="2.2" stroke-dasharray="6 5" marker-end="url(#am)"/>
+  </svg>
+  <div class="life" style="left:40px"><div class="node"><b>Браузер</b></div></div>
+  <div class="life" style="left:320px"><div class="node accent"><b>backend1</b></div></div>
+  <div class="life" style="left:670px"><div class="node"><b>backend2</b></div></div>
+  <div class="life" style="left:990px"><div class="node"><b>db2</b></div></div>
+  <span class="step rest" style="left:270px;top:134px">1 · HTTP-запрос</span>
+  <span class="step rest" style="left:585px;top:194px">2 · REST / gRPC вызов</span>
+  <span class="step db" style="left:920px;top:254px">3 · INSERT message</span>
+  <span class="step db" style="left:924px;top:314px">4 · OK</span>
+  <span class="step grpc" style="left:588px;top:374px">5 · echo-ответ</span>
+  <span class="step db" style="left:535px;top:480px">6 · запись в db1</span>
+  <span class="step db" style="left:274px;top:518px">7 · HTML / JSON</span>
+  <div class="note">Номера шагов — порядок обработки одного сообщения · db1 хранит историю, db2 — сообщения</div>
+</div>
+</div></body></html>

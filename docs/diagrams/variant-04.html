@@ -1,0 +1,57 @@
+<!DOCTYPE html><html lang="ru"><head><meta charset="UTF-8"><title>04 Две дорожки REST и gRPC</title>
+<link rel="stylesheet" href="base.css">
+<style>
+.node { position: absolute; padding: 10px; width: 130px; z-index: 2; }
+.lane-tag { position: absolute; font-size: 12px; font-weight: 700; padding: 3px 10px; border-radius: 6px; z-index: 3; }
+.lbl { position: absolute; font-size: 11px; color: var(--muted); background: #fff; padding: 0 5px; z-index: 3; }
+</style></head><body><div class="shot">
+<div class="head"><span class="num">04</span><h1>Две дорожки: REST и gRPC</h1><p class="desc">Одна топология, но протокол между backend1 и backend2 показан двумя параллельными полосами.</p></div>
+<div class="canvas">
+  <div style="position:absolute;left:36px;right:36px;top:90px;height:170px;border:1px solid #c9d8ff;background:#f6f9ff;border-radius:10px"></div>
+  <div style="position:absolute;left:36px;right:36px;top:275px;height:170px;border:1px solid #b8e0d2;background:#f4fbf8;border-radius:10px"></div>
+  <svg width="1200" height="600" style="position:absolute;inset:0" viewBox="0 0 1200 600">
+    <defs>
+      <marker id="ar" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 Z" fill="#2563eb"/></marker>
+      <marker id="ag" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 Z" fill="#0b7a5c"/></marker>
+      <marker id="am" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 Z" fill="#556176"/></marker>
+    </defs>
+    <!-- REST lane y=170/205 -->
+    <line x1="175" y1="170" x2="343" y2="170" stroke="#2563eb" stroke-width="2.2" marker-end="url(#ar)"/>
+    <line x1="343" y1="205" x2="175" y2="205" stroke="#2563eb" stroke-width="2" stroke-dasharray="6 5" marker-end="url(#ar)"/>
+    <line x1="515" y1="170" x2="653" y2="170" stroke="#2563eb" stroke-width="2.2" marker-end="url(#ar)"/>
+    <line x1="653" y1="205" x2="515" y2="205" stroke="#2563eb" stroke-width="2" stroke-dasharray="6 5" marker-end="url(#ar)"/>
+    <line x1="825" y1="170" x2="978" y2="170" stroke="#556176" stroke-width="2" marker-end="url(#am)"/>
+    <line x1="978" y1="205" x2="825" y2="205" stroke="#556176" stroke-width="2" stroke-dasharray="6 5" marker-end="url(#am)"/>
+    <!-- gRPC lane y=355/390 -->
+    <line x1="175" y1="355" x2="343" y2="355" stroke="#0b7a5c" stroke-width="2.2" marker-end="url(#ag)"/>
+    <line x1="343" y1="390" x2="175" y2="390" stroke="#0b7a5c" stroke-width="2" stroke-dasharray="6 5" marker-end="url(#ag)"/>
+    <line x1="515" y1="355" x2="653" y2="355" stroke="#0b7a5c" stroke-width="2.2" marker-end="url(#ag)"/>
+    <line x1="653" y1="390" x2="515" y2="390" stroke="#0b7a5c" stroke-width="2" stroke-dasharray="6 5" marker-end="url(#ag)"/>
+    <line x1="825" y1="355" x2="978" y2="355" stroke="#556176" stroke-width="2" marker-end="url(#am)"/>
+    <line x1="978" y1="390" x2="825" y2="390" stroke="#556176" stroke-width="2" stroke-dasharray="6 5" marker-end="url(#am)"/>
+    <!-- db1 -->
+    <line x1="400" y1="424" x2="400" y2="476" stroke="#556176" stroke-width="2" marker-end="url(#am)"/>
+    <line x1="445" y1="476" x2="445" y2="424" stroke="#556176" stroke-width="2" stroke-dasharray="6 5" marker-end="url(#am)"/>
+  </svg>
+  <div class="node" style="left:40px;top:170px;width:130px;height:190px;display:flex;flex-direction:column;justify-content:center"><b>Браузер</b><small>UI + fetch</small></div>
+  <div class="node accent" style="left:350px;top:130px;width:160px;height:290px;display:flex;flex-direction:column;justify-content:center"><b>backend1</b><small>UI · REST API</small><small>замер времени</small></div>
+  <div class="node" style="left:660px;top:130px;width:160px;height:290px;display:flex;flex-direction:column;justify-content:center"><b>backend2</b><small>echo REST + gRPC</small><small>сохранение в БД</small></div>
+  <div class="node" style="left:985px;top:135px;width:160px;height:75px;display:flex;flex-direction:column;justify-content:center"><b>db2</b><small>сообщения</small></div>
+  <div class="node" style="left:985px;top:320px;width:160px;height:75px;display:flex;flex-direction:column;justify-content:center"><b>db2</b><small>сообщения</small></div>
+  <div class="node" style="left:340px;top:478px;width:170px;height:56px;display:flex;flex-direction:column;justify-content:center"><b>db1</b><small>история замеров</small></div>
+  <span class="lane-tag" style="left:205px;top:100px;background:var(--rest-soft);color:var(--rest)">REST · JSON / HTTP</span>
+  <span class="lane-tag" style="left:205px;top:285px;background:var(--grpc-soft);color:var(--grpc)">gRPC · protobuf / HTTP2</span>
+  <span class="lbl" style="left:212px;top:143px">HTTP-запрос</span>
+  <span class="lbl" style="left:216px;top:212px">HTML / JSON</span>
+  <span class="lbl" style="left:534px;top:143px;color:#1d4ed8">POST /api/messages</span>
+  <span class="lbl" style="left:552px;top:212px">JSON echo</span>
+  <span class="lbl" style="left:518px;top:328px;color:#0b7a5c">MessageService/Echo</span>
+  <span class="lbl" style="left:552px;top:397px">protobuf echo</span>
+  <span class="lbl" style="left:852px;top:143px">SQL save</span>
+  <span class="lbl" style="left:866px;top:212px">OK</span>
+  <span class="lbl" style="left:852px;top:328px">SQL save</span>
+  <span class="lbl" style="left:866px;top:397px">OK</span>
+  <span class="lbl" style="left:456px;top:446px">SQL история</span>
+  <div style="position:absolute;left:36px;bottom:18px;font-size:12px;color:var(--muted)">backend1 генерирует сообщения и замеряет время пачки; для REST и gRPC отличаются только путь и сериализация</div>
+</div>
+</div></body></html>

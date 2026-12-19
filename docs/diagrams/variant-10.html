@@ -1,0 +1,54 @@
+<!DOCTYPE html><html lang="ru"><head><meta charset="UTF-8"><title>10 Строка потока + карточки деталей</title>
+<link rel="stylesheet" href="base.css">
+<style>
+.wrap { position: absolute; inset: 0; padding: 30px 34px; display: flex; flex-direction: column; gap: 20px; }
+.strip { display: flex; align-items: center; justify-content: space-between; padding: 22px 24px; border: 1px solid var(--border); border-radius: 12px; background: #fbfcfe; }
+.step-node { text-align: center; padding: 12px 16px; border: 1.5px solid var(--border-strong); border-radius: 10px; background: #fff; min-width: 136px; }
+.step-node b { display: block; font-size: 14px; }
+.step-node small { display: block; font-size: 11px; color: var(--muted); }
+.step-node.main { border-color: #1c2333; }
+.conn { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 3px; font-size: 11px; color: var(--muted); padding: 0 8px; }
+.conn .line { width: 100%; height: 2px; background: #9db8f5; position: relative; }
+.conn .line.back { background: #cfd5df; height: 0; border-top: 2px dashed #aab3c2; }
+.conn .line::after { content: ""; position: absolute; right: -1px; top: -4px; border-left: 7px solid #2563eb; border-top: 5px solid transparent; border-bottom: 5px solid transparent; }
+.conn .line.back::after { display: none; }
+.cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; flex: 1; }
+.cardx { border: 1px solid var(--border); border-radius: 10px; padding: 16px 18px; background: #fff; }
+.cardx h3 { margin: 0 0 6px; font-size: 14px; display: flex; align-items: center; gap: 8px; }
+.cardx p { margin: 0; font-size: 12.5px; color: var(--muted); }
+.cardx ul { margin: 8px 0 0; padding-left: 16px; font-size: 12.5px; color: var(--muted); }
+.cardx li { margin-bottom: 3px; }
+.swatch { width: 10px; height: 10px; border-radius: 3px; display: inline-block; }
+</style></head><body><div class="shot">
+<div class="head"><span class="num">10</span><h1>Строка потока + карточки деталей</h1><p class="desc">Максимально компактный «pipeline» сверху и три поясняющие карточки вместо мелких подписей на стрелках.</p></div>
+<div class="canvas">
+  <div class="wrap">
+    <div class="strip">
+      <div class="step-node"><b>Браузер</b><small>UI + fetch</small></div>
+      <div class="conn"><span>HTTP-запрос</span><span class="line"></span><span>HTML / JSON</span></div>
+      <div class="step-node main"><b>backend1</b><small>генерация · замер · история</small></div>
+      <div class="conn"><span><span class="tag rest">REST</span> / <span class="tag grpc">gRPC</span></span><span class="line"></span><span>echo-ответ</span></div>
+      <div class="step-node"><b>backend2</b><small>приём · сохранение · echo</small></div>
+      <div class="conn"><span>SQL</span><span class="line" style="background:#aab3c2"></span><span>подтверждение</span></div>
+      <div class="step-node"><b>db2</b><small>сообщения</small></div>
+    </div>
+    <div class="cards">
+      <div class="cardx">
+        <h3><span class="swatch" style="background:#2563eb"></span>Запуск пачки</h3>
+        <p>Браузер передаёт число сообщений и элементов на backend1. backend1 генерирует коллекцию, последовательно отправляет сообщения в backend2 и замеряет общее время.</p>
+        <ul><li>REST: <span class="mono">POST /api/messages</span>, JSON</li><li>gRPC: <span class="mono">MessageService/Echo</span>, protobuf</li></ul>
+      </div>
+      <div class="cardx">
+        <h3><span class="swatch" style="background:#0b7a5c"></span>Обработка в backend2</h3>
+        <p>backend2 принимает сообщение, сохраняет его в db2 и возвращает echo-ответ тем же протоколом, которым пришёл запрос.</p>
+        <ul><li>Размер считается по запросу, без заголовков и ответа</li><li>db1 хранит историю замеров, db2 — сообщения</li></ul>
+      </div>
+      <div class="cardx">
+        <h3><span class="swatch" style="background:#8792a6"></span>Результат</h3>
+        <p>backend1 записывает результат в db1 и возвращает страницу с обновлённой таблицей и сводкой сравнения REST и gRPC.</p>
+        <ul><li>Метрики: время пачки (мс) и объём данных (Б)</li><li>Сравнение корректно при одинаковом числе сообщений</li></ul>
+      </div>
+    </div>
+  </div>
+</div>
+</div></body></html>
