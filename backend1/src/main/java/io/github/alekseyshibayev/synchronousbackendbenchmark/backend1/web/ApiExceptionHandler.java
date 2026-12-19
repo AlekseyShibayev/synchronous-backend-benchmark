@@ -2,6 +2,7 @@ package io.github.alekseyshibayev.synchronousbackendbenchmark.backend1.web;
 
 import io.github.alekseyshibayev.synchronousbackendbenchmark.backend1.api.model.ErrorResponse;
 import io.github.alekseyshibayev.synchronousbackendbenchmark.backend1.benchmark.BenchmarkExecutionException;
+import jakarta.validation.ConstraintViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
@@ -31,6 +32,16 @@ public class ApiExceptionHandler {
     @ExceptionHandler(HttpMessageNotReadableException.class)
     public ResponseEntity<ErrorResponse> handleUnreadable(HttpMessageNotReadableException exception) {
         return error(HttpStatus.BAD_REQUEST, "Некорректный JSON-запрос: проверьте типы и значения полей");
+    }
+
+    @ExceptionHandler(ConstraintViolationException.class)
+    public ResponseEntity<ErrorResponse> handleConstraintViolation(ConstraintViolationException exception) {
+        boolean itemCountViolation = exception.getConstraintViolations().stream()
+                .anyMatch(violation -> violation.getPropertyPath().toString().endsWith("itemCount"));
+        String message = itemCountViolation
+                ? "Количество элементов в сообщении должно быть от 1 до 1000"
+                : "Некорректный запрос";
+        return error(HttpStatus.BAD_REQUEST, message);
     }
 
     @ExceptionHandler(IllegalArgumentException.class)

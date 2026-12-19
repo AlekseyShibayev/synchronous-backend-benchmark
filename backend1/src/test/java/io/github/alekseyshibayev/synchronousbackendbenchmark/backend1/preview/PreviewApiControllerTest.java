@@ -46,9 +46,6 @@ class PreviewApiControllerTest {
 
     @Test
     void returnsBadRequestWhenPreviewItemCountIsInvalid() throws Exception {
-        when(payloadPreviewService.preview(0))
-                .thenThrow(new IllegalArgumentException("Количество элементов в сообщении должно быть от 1 до 1000"));
-
         mockMvc.perform(get("/api/payload-preview").param("itemCount", "0"))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.message")

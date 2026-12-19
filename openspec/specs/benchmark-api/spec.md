@@ -7,33 +7,41 @@ REST-эндпоинт `backend1` для запуска пачки синхрон
 ## Requirements
 
 ### Requirement: Запуск пачки через REST API
-`backend1` SHALL предоставлять `POST /api/benchmark-runs`, принимающий JSON `{"protocol": "REST" | "GRPC", "count": <целое 1..10000>}` и возвращающий HTTP 200 с JSON `{"id", "protocol", "requestCount", "durationMs", "payloadBytes", "createdAt"}`, при этом результат замера сохраняется в БД `backend1`.
+`backend1` SHALL предоставлять `POST /api/benchmark-runs`, принимающий JSON `{"protocol": "REST" | "GRPC", "count": <целое 1..10000>, "itemCount": <целое 1..1000>}` и возвращающий HTTP 200 с JSON `{"id", "protocol", "requestCount", "durationMs", "payloadBytes", "createdAt"}`, при этом результат замера сохраняется в БД `backend1`. Поле `itemCount` SHALL задавать количество элементов коллекции `items`, которые `backend1` генерирует для каждого отправляемого сообщения.
 
 #### Scenario: Успешный запуск REST-пачки
-- **WHEN** клиент отправляет `POST /api/benchmark-runs` с телом `{"protocol":"REST","count":5}`
-- **THEN** `backend1` выполняет 5 последовательных REST-вызовов `backend2`, сохраняет замер в БД `backend1` и возвращает HTTP 200 с `protocol = "REST"`, `requestCount = 5`, положительными `durationMs` и `payloadBytes` и полем `createdAt`
+- **WHEN** клиент отправляет `POST /api/benchmark-runs` с телом `{"protocol":"REST","count":5,"itemCount":100}`
+- **THEN** `backend1` выполняет 5 последовательных REST-вызовов `backend2`, в каждом из которых коллекция `items` содержит 100 сгенерированных элементов, сохраняет замер в БД `backend1` и возвращает HTTP 200 с `protocol = "REST"`, `requestCount = 5`, положительными `durationMs` и `payloadBytes` и полем `createdAt`
 
 #### Scenario: Успешный запуск gRPC-пачки
-- **WHEN** клиент отправляет `POST /api/benchmark-runs` с телом `{"protocol":"GRPC","count":7}`
-- **THEN** `backend1` выполняет 7 последовательных gRPC-вызовов `MessageService.Echo`, сохраняет замер и возвращает HTTP 200 с `protocol = "GRPC"`, `requestCount = 7`, положительными `durationMs` и `payloadBytes` и полем `createdAt`
+- **WHEN** клиент отправляет `POST /api/benchmark-runs` с телом `{"protocol":"GRPC","count":7,"itemCount":50}`
+- **THEN** `backend1` выполняет 7 последовательных gRPC-вызовов `MessageService.Echo`, в каждом из которых коллекция `items` содержит 50 сгенерированных элементов, сохраняет замер и возвращает HTTP 200 с `protocol = "GRPC"`, `requestCount = 7`, положительными `durationMs` и `payloadBytes` и полем `createdAt`
 
 ### Requirement: Валидация запроса запуска
-`backend1` SHALL отклонять запросы с отсутствующим или неверным `protocol`, отсутствующим `count`, `count` вне диапазона 1..10000 или нечисловым `count`, возвращая HTTP 400 с JSON `{"message": "..."}` без вызова `backend2` и без сохранения замера.
+`backend1` SHALL отклонять запросы с отсутствующим или неверным `protocol`, отсутствующим `count`, `count` вне диапазона 1..10000, нечисловым `count`, отсутствующим `itemCount`, `itemCount` вне диапазона 1..1000 или нечисловым `itemCount`, возвращая HTTP 400 с JSON `{"message": "..."}` без вызова `backend2` и без сохранения замера.
 
-#### Scenario: Количество вне диапазона
+#### Scenario: Количество сообщений вне диапазона
 - **WHEN** клиент отправляет `count = 0` или `count = 10001`
 - **THEN** `backend1` возвращает HTTP 400 с `message`, содержащим диапазон 1–10000, и не вызывает `backend2`
 
-#### Scenario: Отсутствует количество
-- **WHEN** клиент отправляет `{"protocol":"REST"}` без `count`
+#### Scenario: Отсутствует количество сообщений
+- **WHEN** клиент отправляет `{"protocol":"REST","itemCount":10}` без `count`
 - **THEN** `backend1` возвращает HTTP 400 с сообщением о количестве и не вызывает `backend2`
+
+#### Scenario: Количество элементов вне диапазона
+- **WHEN** клиент отправляет `itemCount = 0` или `itemCount = 1001`
+- **THEN** `backend1` возвращает HTTP 400 с `message`, содержащим диапазон 1–1000, и не вызывает `backend2`
+
+#### Scenario: Отсутствует количество элементов
+- **WHEN** клиент отправляет `{"protocol":"REST","count":5}` без `itemCount`
+- **THEN** `backend1` возвращает HTTP 400 с сообщением о количестве элементов и не вызывает `backend2`
 
 #### Scenario: Неизвестный протокол
 - **WHEN** клиент отправляет `protocol = "SOAP"`
 - **THEN** `backend1` возвращает HTTP 400 с сообщением о некорректном JSON и не вызывает `backend2`
 
 #### Scenario: Нечисловое количество
-- **WHEN** клиент отправляет `count = "abc"`
+- **WHEN** клиент отправляет `count = "abc"` или `itemCount = "abc"`
 - **THEN** `backend1` возвращает HTTP 400 с сообщением о некорректном JSON и не вызывает `backend2`
 
 ### Requirement: Ошибка вызова backend2 в REST API
@@ -44,11 +52,11 @@ REST-эндпоинт `backend1` для запуска пачки синхрон
 - **THEN** `backend1` возвращает HTTP 502 с сообщением об ошибке вызова `backend2`, а число строк истории не увеличивается
 
 ### Requirement: Использование REST API из веб-страницы
-Главная страница `backend1` SHALL запускать пачки через `POST /api/benchmark-runs` и показывать пользователю сообщение `message` из ответа об ошибке, не добавляя строку в таблицу.
+Главная страница `backend1` SHALL запускать пачки через `POST /api/benchmark-runs`, передавая выбранные пользователем `count` и `itemCount`, и показывать пользователю сообщение `message` из ответа об ошибке, не добавляя строку в таблицу.
 
 #### Scenario: Успешный запуск из UI
 - **WHEN** пользователь нажимает кнопку «Запустить REST» или «Запустить gRPC»
-- **THEN** страница отправляет JSON-запрос на `/api/benchmark-runs`, а после успешного ответа обновляет таблицу истории
+- **THEN** страница отправляет JSON-запрос на `/api/benchmark-runs` с полями `protocol`, `count` и `itemCount`, а после успешного ответа обновляет таблицу истории
 
 #### Scenario: Ошибка из UI
 - **WHEN** сервер вернул 400 или 502 на запрос запуска
