@@ -162,30 +162,14 @@
                     </div>
                     <p class="hint">Пример первого сообщения новой пачки с текущим количеством элементов коллекции. Сначала показан JSON для REST, под ним — аналог для gRPC (бинарный protobuf, ниже его текстовое представление).</p>
                     <div class="preview-grid">
-                        <article class="preview-card">
-                            <header>
-                                <span class="badge badge-rest">REST</span>
-                                <code>POST /api/messages</code>
-                                <span id="preview-rest-size" class="size-badge">—</span>
-                            </header>
-                            <pre id="preview-rest-json" class="code-block">Загрузка примера…</pre>
-                            <footer>
-                                <span>Content-Type: application/json</span>
-                                <span>размер — компактного тела в сети</span>
-                            </footer>
-                        </article>
-                        <article class="preview-card">
-                            <header>
-                                <span class="badge badge-grpc">gRPC</span>
-                                <code id="preview-grpc-method">MessageService/Echo</code>
-                                <span id="preview-grpc-size" class="size-badge">—</span>
-                            </header>
-                            <pre id="preview-grpc-text" class="code-block">Загрузка примера…</pre>
-                            <footer>
-                                <span>protobuf EchoRequest</span>
-                                <span>unary · binary</span>
-                            </footer>
-                        </article>
+                        <div class="preview-panel">
+                            <div id="preview-rest-gutter" class="code-gutter" aria-hidden="true"></div>
+                            <pre id="preview-rest-json" class="code-block preview-code">Загрузка примера…</pre>
+                        </div>
+                        <div class="preview-panel">
+                            <div id="preview-grpc-gutter" class="code-gutter" aria-hidden="true"></div>
+                            <pre id="preview-grpc-text" class="code-block preview-code">Загрузка примера…</pre>
+                        </div>
                     </div>
                 </div>
             </div>

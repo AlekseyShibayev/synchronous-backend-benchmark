@@ -438,48 +438,66 @@ button:focus-visible,
     gap: 14px;
 }
 
-.preview-card {
+.preview-panel {
+    display: grid;
+    grid-template-columns: 42px minmax(0, 1fr);
     min-width: 0;
-    padding: 14px;
     border: 1px solid var(--border);
     border-radius: 8px;
-    background: #fbfcfe;
+    overflow: hidden;
+    background: #f8f9fb;
 }
 
-.preview-card header,
-.preview-card footer {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    flex-wrap: wrap;
-    gap: 8px;
-    font-size: 12px;
-    color: var(--muted);
+.code-gutter {
+    padding: 12px 8px;
+    min-height: 100px;
+    background: #eef1f5;
+    border-right: 1px solid var(--border);
+    color: #9aa3b2;
+    font: 12.5px/1.65 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    text-align: right;
+    white-space: pre;
+    user-select: none;
 }
 
-.preview-card header {
-    justify-content: flex-start;
+.preview-code {
+    margin: 0;
+    min-height: 100px;
+    max-height: none;
+    overflow-x: auto;
+    border: none;
+    border-radius: 0;
 }
 
-.preview-card header code {
-    font-size: 12px;
-    color: var(--text);
-    overflow-wrap: anywhere;
+.tok-key {
+    color: #7a3e9d;
 }
 
-.preview-card .size-badge {
-    margin-left: auto;
-    padding: 2px 8px;
+.tok-string {
+    color: #0b6b3a;
+}
+
+.tok-number {
+    color: #1d4ed8;
+}
+
+.tok-punct {
+    color: #6b7280;
+}
+
+.code-ellipsis {
+    padding: 0 5px;
     border-radius: 4px;
     background: var(--rest-soft);
     color: var(--rest);
     font-weight: 700;
-    white-space: nowrap;
 }
 
-.preview-card:last-child .size-badge {
-    background: var(--grpc-soft);
-    color: var(--grpc);
+.code-ellipsis-note {
+    color: var(--muted);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    font-size: 12px;
+    font-weight: 500;
 }
 
 .code-block {
@@ -524,6 +542,11 @@ code {
     .code-block {
         white-space: pre-wrap;
         overflow-wrap: anywhere;
+    }
+
+    .preview-panel .code-block {
+        white-space: pre;
+        overflow-wrap: normal;
     }
 }
 
