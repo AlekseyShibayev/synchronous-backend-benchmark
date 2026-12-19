@@ -1,5 +1,6 @@
-package io.github.alekseyshibayev.synchronousbackendbenchmark.backend2.grpc;
+package io.github.alekseyshibayev.synchronousbackendbenchmark.backend2.temp;
 
+import io.github.alekseyshibayev.synchronousbackendbenchmark.backend2.controller.MessageGrpcController;
 import io.grpc.Server;
 import io.grpc.netty.shaded.io.grpc.netty.NettyServerBuilder;
 import java.io.IOException;
@@ -11,10 +12,10 @@ import org.springframework.context.annotation.Configuration;
 public class GrpcServerConfig {
 
     @Bean(destroyMethod = "shutdown")
-    public Server grpcServer(@Value("${app.grpc.port:9090}") int port, MessageGrpcService messageGrpcService)
-            throws IOException {
+    public Server grpcServer(@Value("${app.grpc.port:9090}") int port,
+                             MessageGrpcController messageGrpcController) throws IOException {
         return NettyServerBuilder.forPort(port)
-                .addService(messageGrpcService)
+                .addService(messageGrpcController)
                 .build()
                 .start();
     }

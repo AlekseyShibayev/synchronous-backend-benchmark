@@ -1,4 +1,4 @@
-package io.github.alekseyshibayev.synchronousbackendbenchmark.backend2.message;
+package io.github.alekseyshibayev.synchronousbackendbenchmark.backend2.controller;
 
 import static org.hamcrest.Matchers.containsString;
 import static org.mockito.ArgumentMatchers.anyList;
@@ -12,6 +12,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import io.github.alekseyshibayev.synchronousbackendbenchmark.backend2.model.Message;
+import io.github.alekseyshibayev.synchronousbackendbenchmark.backend2.service.MessageService;
 import io.github.alekseyshibayev.synchronousbackendbenchmark.common.message.MessageItem;
 import java.time.Instant;
 import java.util.List;

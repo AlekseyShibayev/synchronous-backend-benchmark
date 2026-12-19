@@ -2,7 +2,7 @@ openapi: 3.0.3
 info:
   title: Synchronous Backend Benchmark — backend2 API
   version: 0.0.1
-  description: REST API приёма синхронных сообщений с echo-ответом и сохранением в БД backend2.
+  description: REST API приёма синхронных сообщений с echo-ответом и сохранением в БД backend2; ограничения запроса задаются схемами OpenAPI, ошибки возвращаются в формате ErrorResponse.
 servers:
   - url: /
 paths:
@@ -91,7 +91,8 @@ components:
           type: string
         processedAt:
           type: string
-          description: Момент обработки в формате ISO-8601
+          description: Момент обработки в формате ISO-8601 (UTC)
+          example: '2026-12-19T10:15:30Z'
     ErrorResponse:
       type: object
       required:

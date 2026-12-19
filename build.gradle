@@ -70,8 +70,9 @@ configure(subprojects.findAll { it.name.startsWith('backend') }) {
         generatorName = 'spring'
         inputSpec = "${project.projectDir}/src/main/resources/openapi/${project.name}-api.yaml"
         outputDir = project.layout.buildDirectory.dir('generated-sources/openapi').get().asFile.absolutePath
-        apiPackage = "io.github.alekseyshibayev.synchronousbackendbenchmark.${project.name}.api"
-        modelPackage = "io.github.alekseyshibayev.synchronousbackendbenchmark.${project.name}.api.model"
+        def layered = project.name == 'backend2'
+        apiPackage = "io.github.alekseyshibayev.synchronousbackendbenchmark.${project.name}.${layered ? 'controller' : 'api'}"
+        modelPackage = "io.github.alekseyshibayev.synchronousbackendbenchmark.${project.name}.${layered ? 'model' : 'api.model'}"
         generateApiTests = false
         generateModelTests = false
         generateApiDocumentation = false
@@ -88,6 +89,9 @@ configure(subprojects.findAll { it.name.startsWith('backend') }) {
                 documentationProvider : 'none',
                 annotationLibrary     : 'none'
         ]
+        if (layered) {
+            configOptions.additionalModelTypeAnnotations = '@lombok.Data\n@lombok.experimental.Accessors(chain = true, fluent = true)'
+        }
     }
 
     sourceSets {

@@ -1,4 +1,4 @@
-package io.github.alekseyshibayev.synchronousbackendbenchmark.backend2.grpc;
+package io.github.alekseyshibayev.synchronousbackendbenchmark.backend2.controller;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.anyList;
@@ -9,8 +9,8 @@ import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
-import io.github.alekseyshibayev.synchronousbackendbenchmark.backend2.message.Message;
-import io.github.alekseyshibayev.synchronousbackendbenchmark.backend2.message.MessageService;
+import io.github.alekseyshibayev.synchronousbackendbenchmark.backend2.model.Message;
+import io.github.alekseyshibayev.synchronousbackendbenchmark.backend2.service.MessageService;
 import io.github.alekseyshibayev.synchronousbackendbenchmark.common.grpc.EchoRequest;
 import io.github.alekseyshibayev.synchronousbackendbenchmark.common.grpc.EchoResponse;
 import io.github.alekseyshibayev.synchronousbackendbenchmark.common.message.MessageItem;
@@ -21,10 +21,10 @@ import java.time.Instant;
 import java.util.List;
 import org.junit.jupiter.api.Test;
 
-class MessageGrpcServiceTest {
+class MessageGrpcControllerTest {
 
     private final MessageService messageService = mock(MessageService.class);
-    private final MessageGrpcService grpcService = new MessageGrpcService(messageService);
+    private final MessageGrpcController grpcController = new MessageGrpcController(messageService);
 
     @Test
     void echoesAndPersistsValidMessage() {
@@ -34,7 +34,7 @@ class MessageGrpcServiceTest {
                 .thenReturn(new Message("run-1", "hello", "[]", processedAt));
         CapturingObserver observer = new CapturingObserver();
 
-        grpcService.echo(validRequest("run-1", "hello").build(), observer);
+        grpcController.echo(validRequest("run-1", "hello").build(), observer);
 
         assertThat(observer.completed).isTrue();
         assertThat(observer.error).isNull();
@@ -48,7 +48,7 @@ class MessageGrpcServiceTest {
     void rejectsBlankText() {
         CapturingObserver observer = new CapturingObserver();
 
-        grpcService.echo(validRequest("run-1", " ").build(), observer);
+        grpcController.echo(validRequest("run-1", " ").build(), observer);
 
         assertInvalidArgument(observer);
     }
@@ -57,7 +57,7 @@ class MessageGrpcServiceTest {
     void rejectsEmptyItems() {
         CapturingObserver observer = new CapturingObserver();
 
-        grpcService.echo(EchoRequest.newBuilder().setExternalId("run-1").setText("hello").build(), observer);
+        grpcController.echo(EchoRequest.newBuilder().setExternalId("run-1").setText("hello").build(), observer);
 
         assertInvalidArgument(observer);
     }
@@ -66,7 +66,7 @@ class MessageGrpcServiceTest {
     void rejectsBlankItemField() {
         CapturingObserver observer = new CapturingObserver();
 
-        grpcService.echo(validRequest("run-1", "hello")
+        grpcController.echo(validRequest("run-1", "hello")
                 .clearItems()
                 .addItems(io.github.alekseyshibayev.synchronousbackendbenchmark.common.grpc.MessageItem.newBuilder()
                         .setKey(" ")
@@ -82,7 +82,7 @@ class MessageGrpcServiceTest {
                 .thenThrow(new IllegalStateException("db down"));
         CapturingObserver observer = new CapturingObserver();
 
-        grpcService.echo(validRequest("run-1", "hello").build(), observer);
+        grpcController.echo(validRequest("run-1", "hello").build(), observer);
 
         assertThat(observer.response).isNull();
         assertThat(Status.fromThrowable(observer.error).getCode()).isEqualTo(Status.Code.INTERNAL);

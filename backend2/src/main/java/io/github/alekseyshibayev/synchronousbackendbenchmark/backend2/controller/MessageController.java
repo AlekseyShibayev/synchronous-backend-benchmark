@@ -1,8 +1,9 @@
-package io.github.alekseyshibayev.synchronousbackendbenchmark.backend2.message;
+package io.github.alekseyshibayev.synchronousbackendbenchmark.backend2.controller;
 
-import io.github.alekseyshibayev.synchronousbackendbenchmark.backend2.api.MessagesApi;
-import io.github.alekseyshibayev.synchronousbackendbenchmark.backend2.api.model.MessageRequest;
-import io.github.alekseyshibayev.synchronousbackendbenchmark.backend2.api.model.MessageResponse;
+import io.github.alekseyshibayev.synchronousbackendbenchmark.backend2.model.Message;
+import io.github.alekseyshibayev.synchronousbackendbenchmark.backend2.model.MessageRequest;
+import io.github.alekseyshibayev.synchronousbackendbenchmark.backend2.model.MessageResponse;
+import io.github.alekseyshibayev.synchronousbackendbenchmark.backend2.service.MessageService;
 import io.github.alekseyshibayev.synchronousbackendbenchmark.common.message.MessageItem;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
@@ -18,10 +19,10 @@ public class MessageController implements MessagesApi {
 
     @Override
     public ResponseEntity<MessageResponse> receiveMessage(MessageRequest messageRequest) {
-        List<MessageItem> items = messageRequest.getItems().stream()
-                .map(item -> new MessageItem(item.getKey(), item.getValue()))
+        List<MessageItem> items = messageRequest.items().stream()
+                .map(item -> new MessageItem(item.key(), item.value()))
                 .toList();
-        Message saved = messageService.process(messageRequest.getExternalId(), messageRequest.getText(), items);
+        Message saved = messageService.process(messageRequest.externalId(), messageRequest.text(), items);
         MessageResponse response = new MessageResponse()
                 .externalId(saved.getExternalId())
                 .text(saved.getText())

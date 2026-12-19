@@ -1,5 +1,7 @@
-package io.github.alekseyshibayev.synchronousbackendbenchmark.backend2.message;
+package io.github.alekseyshibayev.synchronousbackendbenchmark.backend2.service;
 
+import io.github.alekseyshibayev.synchronousbackendbenchmark.backend2.model.Message;
+import io.github.alekseyshibayev.synchronousbackendbenchmark.backend2.repository.MessageRepository;
 import io.github.alekseyshibayev.synchronousbackendbenchmark.common.message.MessageItem;
 import java.time.Instant;
 import java.util.List;

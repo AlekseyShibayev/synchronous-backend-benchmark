@@ -1,4 +1,4 @@
-package io.github.alekseyshibayev.synchronousbackendbenchmark.backend2.message;
+package io.github.alekseyshibayev.synchronousbackendbenchmark.backend2.model;
 
 import io.github.alekseyshibayev.synchronousbackendbenchmark.common.message.MessageContract;
 import jakarta.persistence.Column;

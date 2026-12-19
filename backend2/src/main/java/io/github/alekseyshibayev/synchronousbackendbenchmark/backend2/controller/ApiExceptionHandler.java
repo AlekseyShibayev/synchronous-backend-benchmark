@@ -1,6 +1,6 @@
-package io.github.alekseyshibayev.synchronousbackendbenchmark.backend2.web;
+package io.github.alekseyshibayev.synchronousbackendbenchmark.backend2.controller;
 
-import io.github.alekseyshibayev.synchronousbackendbenchmark.backend2.api.model.ErrorResponse;
+import io.github.alekseyshibayev.synchronousbackendbenchmark.backend2.model.ErrorResponse;
 import io.github.alekseyshibayev.synchronousbackendbenchmark.common.message.MessageContract;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;

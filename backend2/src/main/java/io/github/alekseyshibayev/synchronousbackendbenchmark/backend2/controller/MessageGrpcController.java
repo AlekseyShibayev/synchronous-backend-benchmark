@@ -1,7 +1,7 @@
-package io.github.alekseyshibayev.synchronousbackendbenchmark.backend2.grpc;
+package io.github.alekseyshibayev.synchronousbackendbenchmark.backend2.controller;
 
-import io.github.alekseyshibayev.synchronousbackendbenchmark.backend2.message.Message;
-import io.github.alekseyshibayev.synchronousbackendbenchmark.backend2.message.MessageService;
+import io.github.alekseyshibayev.synchronousbackendbenchmark.backend2.model.Message;
+import io.github.alekseyshibayev.synchronousbackendbenchmark.backend2.service.MessageService;
 import io.github.alekseyshibayev.synchronousbackendbenchmark.common.grpc.EchoRequest;
 import io.github.alekseyshibayev.synchronousbackendbenchmark.common.grpc.EchoResponse;
 import io.github.alekseyshibayev.synchronousbackendbenchmark.common.grpc.MessageServiceGrpc;
@@ -15,13 +15,18 @@ import org.springframework.stereotype.Service;
 
 @Service
 @RequiredArgsConstructor
-public class MessageGrpcService extends MessageServiceGrpc.MessageServiceImplBase {
+public class MessageGrpcController extends MessageServiceGrpc.MessageServiceImplBase {
 
     private final MessageService messageService;
 
     @Override
     public void echo(EchoRequest request, StreamObserver<EchoResponse> responseObserver) {
-        if (request.getExternalId().isBlank() || request.getText().isBlank() || !hasValidItems(request)) {
+        boolean valid = !request.getExternalId().isBlank()
+                && !request.getText().isBlank()
+                && request.getItemsCount() > 0
+                && request.getItemsList().stream()
+                        .allMatch(item -> !item.getKey().isBlank() && !item.getValue().isBlank());
+        if (!valid) {
             responseObserver.onError(Status.INVALID_ARGUMENT
                     .withDescription("external_id, text и элементы items не должны быть пустыми")
                     .asRuntimeException());
@@ -45,13 +50,5 @@ public class MessageGrpcService extends MessageServiceGrpc.MessageServiceImplBas
                     .withCause(e)
                     .asRuntimeException());
         }
-    }
-
-    private static boolean hasValidItems(EchoRequest request) {
-        if (request.getItemsCount() == 0) {
-            return false;
-        }
-        return request.getItemsList().stream()
-                .allMatch(item -> !item.getKey().isBlank() && !item.getValue().isBlank());
     }
 }
