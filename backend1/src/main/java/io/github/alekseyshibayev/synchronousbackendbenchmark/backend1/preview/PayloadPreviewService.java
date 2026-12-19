@@ -16,6 +16,7 @@ public class PayloadPreviewService {
 
     public PayloadPreview preview(Integer requestedItemCount) {
         int itemCount = requestedItemCount == null ? MessageContract.DEFAULT_ITEM_COUNT : requestedItemCount;
+        MessagePayloadFactory.validateItemCount(itemCount);
         String batchId = UUID.randomUUID().toString();
         MessagePayload payload = MessagePayloadFactory.create(batchId, 1, itemCount);
 

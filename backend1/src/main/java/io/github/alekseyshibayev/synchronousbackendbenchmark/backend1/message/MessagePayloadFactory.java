@@ -11,14 +11,13 @@ import lombok.experimental.UtilityClass;
 public class MessagePayloadFactory {
 
     public static MessagePayload create(String batchId, int messageIndex, int itemCount) {
-        validateItemCount(itemCount);
         String externalId = batchId + "-" + messageIndex;
         String text = MessageContract.TEXT_PREFIX + externalId;
-        List<MessageItem> items = IntStream.rangeClosed(1, itemCount)
+        List<MessageItem> items = List.of(IntStream.rangeClosed(1, itemCount)
                 .mapToObj(itemIndex -> new MessageItem(
                         MessageContract.ITEM_KEY_PREFIX + itemIndex,
                         MessageContract.ITEM_VALUE_PREFIX + batchId + "-" + messageIndex + "-" + itemIndex))
-                .toList();
+                .toArray(MessageItem[]::new));
         return new MessagePayload(externalId, text, items);
     }
 
