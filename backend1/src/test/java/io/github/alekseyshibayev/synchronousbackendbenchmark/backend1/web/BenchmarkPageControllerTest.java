@@ -3,6 +3,7 @@ package io.github.alekseyshibayev.synchronousbackendbenchmark.backend1.web;
 import static org.hamcrest.Matchers.contains;
 import static org.hamcrest.Matchers.containsString;
 import static org.hamcrest.Matchers.hasSize;
+import static org.hamcrest.Matchers.not;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
@@ -56,7 +57,7 @@ class BenchmarkPageControllerTest {
                 .andExpect(content().string(containsString("Количество сообщений")))
                 .andExpect(content().string(containsString("Элементов в сообщении")))
                 .andExpect(content().string(containsString("Время выполнения, ms")))
-                .andExpect(content().string(containsString("Размер данных, байт")))
+                .andExpect(content().string(containsString("Размер данных, КБ")))
                 .andExpect(content().string(containsString("Запусков REST пока нет")))
                 .andExpect(content().string(containsString("Запусков gRPC пока нет")))
                 .andExpect(content().string(containsString("/js/app.js")))
@@ -72,7 +73,7 @@ class BenchmarkPageControllerTest {
                 .andExpect(content().string(containsString("Как выглядят отправляемые сообщения")))
                 .andExpect(content().string(containsString("id=\"preview-rest-json\"")))
                 .andExpect(content().string(containsString("Псевдокод сообщения в формате JSON.")))
-                .andExpect(content().string(containsString("onclick=\"loadPreview()\"")))
+                .andExpect(content().string(not(containsString("Обновить пример"))))
                 .andExpect(content().string(containsString("id=\"info-content\" class=\"collapsible-content\" hidden")))
                 .andExpect(content().string(containsString("onclick=\"toggleBlock('info-content', this)\"")))
                 .andExpect(content().string(containsString("<h3>Как выглядят отправляемые сообщения</h3>")))
@@ -84,20 +85,20 @@ class BenchmarkPageControllerTest {
         BenchmarkRun newestGrpc = new BenchmarkRun(
                 Protocol.GRPC, 5, 25, 1.23456, 640, Instant.parse("2026-12-19T10:00:02Z"));
         BenchmarkRun olderRest = new BenchmarkRun(
-                Protocol.REST, 10, 100, 42.5, 1280, Instant.parse("2026-12-19T10:00:01Z"));
+                Protocol.REST, 10, 100, 42.5, 2048, Instant.parse("2026-12-19T10:00:01Z"));
         when(repository.findAllByOrderByCreatedAtDescIdDesc()).thenReturn(List.of(newestGrpc, olderRest));
 
         mockMvc.perform(get("/"))
                 .andExpect(status().isOk())
                 .andExpect(model().attribute("grpcHistory", contains(
-                        new BenchmarkRow("13:00:02", 5, 25, "1.235", 640))))
+                        new BenchmarkRow("13:00:02", 5, 25, "1.235", 640, "0.6"))))
                 .andExpect(model().attribute("restHistory", contains(
-                        new BenchmarkRow("13:00:01", 10, 100, "42.500", 1280))))
+                        new BenchmarkRow("13:00:01", 10, 100, "42.500", 2048, "2.0"))))
                 .andExpect(content().string(containsString("13:00:01")))
                 .andExpect(content().string(containsString("13:00:02")))
                 .andExpect(content().string(containsString("1.235")))
-                .andExpect(content().string(containsString("640")))
+                .andExpect(content().string(containsString("0.6")))
                 .andExpect(content().string(containsString("42.500")))
-                .andExpect(content().string(containsString("1280")));
+                .andExpect(content().string(containsString("2.0")));
     }
 }
