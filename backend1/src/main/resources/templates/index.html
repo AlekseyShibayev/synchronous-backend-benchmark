@@ -69,7 +69,7 @@
                 <div class="topology-panel">
                     <div class="topology-scroll">
                         <div class="topology" id="request-flow">
-                            <svg class="topology-wires" viewBox="0 0 1200 260" role="img"
+                            <svg class="topology-wires" viewBox="0 0 1200 350" role="img"
                                  aria-label="Схема работы приложения: браузер, backend1, backend2, db1 и db2">
                                 <defs>
                                     <marker id="ar" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
@@ -84,73 +84,64 @@
                                 </defs>
 
                                 <g class="wire" data-link="front-backend1">
-                                    <line class="wire-line request" x1="222" y1="68" x2="395" y2="68" pathLength="100"/>
-                                    <line class="wire-pulse" x1="222" y1="68" x2="395" y2="68" pathLength="100"/>
-                                    <line class="wire-line response" x1="395" y1="98" x2="222" y2="98" pathLength="100"/>
-                                    <line class="wire-pulse" x1="395" y1="98" x2="222" y2="98" pathLength="100"/>
+                                    <line class="wire-line request" x1="385" y1="68" x2="505" y2="68" pathLength="100"/>
+                                    <line class="wire-pulse" x1="385" y1="68" x2="505" y2="68" pathLength="100"/>
+                                    <line class="wire-line response" x1="505" y1="98" x2="385" y2="98" pathLength="100"/>
+                                    <line class="wire-pulse" x1="505" y1="98" x2="385" y2="98" pathLength="100"/>
                                 </g>
                                 <g class="wire" data-link="backend1-backend2">
-                                    <line class="wire-line request" x1="582" y1="68" x2="715" y2="68" pathLength="100"/>
-                                    <line class="wire-pulse" x1="582" y1="68" x2="715" y2="68" pathLength="100"/>
-                                    <line class="wire-line response" x1="715" y1="98" x2="582" y2="98" pathLength="100"/>
-                                    <line class="wire-pulse" x1="715" y1="98" x2="582" y2="98" pathLength="100"/>
+                                    <line class="wire-line request" x1="692" y1="68" x2="812" y2="68" pathLength="100"/>
+                                    <line class="wire-pulse" x1="692" y1="68" x2="812" y2="68" pathLength="100"/>
+                                    <line class="wire-line response" x1="812" y1="98" x2="692" y2="98" pathLength="100"/>
+                                    <line class="wire-pulse" x1="812" y1="98" x2="692" y2="98" pathLength="100"/>
                                 </g>
                                 <g class="wire" data-link="backend2-db2">
-                                    <line class="wire-line request" x1="902" y1="68" x2="985" y2="68" pathLength="100"/>
-                                    <line class="wire-pulse" x1="902" y1="68" x2="985" y2="68" pathLength="100"/>
-                                    <line class="wire-line response" x1="985" y1="98" x2="902" y2="98" pathLength="100"/>
-                                    <line class="wire-pulse" x1="985" y1="98" x2="902" y2="98" pathLength="100"/>
+                                    <line class="wire-line request" x1="885" y1="112" x2="885" y2="232" pathLength="100"/>
+                                    <line class="wire-pulse" x1="885" y1="112" x2="885" y2="232" pathLength="100"/>
+                                    <line class="wire-line response" x1="929" y1="232" x2="929" y2="112" pathLength="100"/>
+                                    <line class="wire-pulse" x1="929" y1="232" x2="929" y2="112" pathLength="100"/>
                                 </g>
                                 <g class="wire" data-link="backend1-db1">
-                                    <line class="wire-line request" x1="468" y1="112" x2="468" y2="185" pathLength="100"/>
-                                    <line class="wire-pulse" x1="468" y1="112" x2="468" y2="185" pathLength="100"/>
-                                    <line class="wire-line response" x1="512" y1="185" x2="512" y2="112" pathLength="100"/>
-                                    <line class="wire-pulse" x1="512" y1="185" x2="512" y2="112" pathLength="100"/>
+                                    <line class="wire-line request" x1="578" y1="112" x2="578" y2="232" pathLength="100"/>
+                                    <line class="wire-pulse" x1="578" y1="112" x2="578" y2="232" pathLength="100"/>
+                                    <line class="wire-line response" x1="622" y1="232" x2="622" y2="112" pathLength="100"/>
+                                    <line class="wire-pulse" x1="622" y1="232" x2="622" y2="112" pathLength="100"/>
                                 </g>
 
                                 <g class="flow-party" data-node="front">
-                                    <rect class="chip-bg" x="40" y="40" width="180" height="62" rx="31"/>
-                                    <text class="chip-title" x="130" y="67">Браузер</text>
-                                    <text class="chip-sub" x="130" y="85">Thymeleaf + fetch</text>
+                                    <rect class="chip-bg" x="203" y="40" width="180" height="62" rx="31"/>
+                                    <text class="chip-title" x="293" y="76">browser</text>
                                 </g>
                                 <g class="flow-party main" data-node="backend1">
-                                    <rect class="chip-halo" x="397" y="37" width="186" height="68" rx="34"/>
-                                    <rect class="chip-bg" x="400" y="40" width="180" height="62" rx="31"/>
-                                    <text class="chip-title" x="490" y="67">backend1</text>
-                                    <text class="chip-sub" x="490" y="85">UI · REST API · бенчмарк</text>
+                                    <rect class="chip-halo" x="507" y="37" width="186" height="68" rx="34"/>
+                                    <rect class="chip-bg" x="510" y="40" width="180" height="62" rx="31"/>
+                                    <text class="chip-title" x="600" y="76">backend1</text>
                                 </g>
                                 <g class="flow-party" data-node="database1">
-                                    <rect class="chip-bg" x="400" y="190" width="180" height="62" rx="31"/>
-                                    <text class="chip-title" x="490" y="217">db1</text>
-                                    <text class="chip-sub" x="490" y="235">история замеров</text>
+                                    <path class="chip-bg" d="M550 252 V320 A50 14 0 0 0 650 320 V252 Z"/>
+                                    <ellipse class="chip-bg" cx="600" cy="252" rx="50" ry="14"/>
+                                    <text class="chip-title" x="600" y="305">db1</text>
                                 </g>
                                 <g class="flow-party" data-node="backend2">
-                                    <rect class="chip-bg" x="720" y="40" width="180" height="62" rx="31"/>
-                                    <text class="chip-title" x="810" y="67">backend2</text>
-                                    <text class="chip-sub" x="810" y="85">REST + gRPC echo</text>
+                                    <rect class="chip-bg" x="817" y="40" width="180" height="62" rx="31"/>
+                                    <text class="chip-title" x="907" y="76">backend2</text>
                                 </g>
                                 <g class="flow-party" data-node="database2">
-                                    <rect class="chip-bg" x="990" y="40" width="180" height="62" rx="31"/>
-                                    <text class="chip-title" x="1080" y="67">db2</text>
-                                    <text class="chip-sub" x="1080" y="85">сообщения</text>
+                                    <path class="chip-bg" d="M857 252 V320 A50 14 0 0 0 957 320 V252 Z"/>
+                                    <ellipse class="chip-bg" cx="907" cy="252" rx="50" ry="14"/>
+                                    <text class="chip-title" x="907" y="305">db2</text>
                                 </g>
 
-                                <text class="wire-label" x="226" y="48">HTTP-запрос</text>
-                                <text class="wire-label" x="216" y="120">HTML / JSON</text>
-                                <text class="wire-label" id="active-protocol-label" x="558" y="26"><tspan class="tag-rest">REST</tspan><tspan> / </tspan><tspan class="tag-grpc">gRPC</tspan></text>
-                                <text class="wire-label" x="552" y="120">echo-ответ</text>
-                                <text class="wire-label" x="912" y="48">SQL save</text>
-                                <text class="wire-label" x="452" y="146" text-anchor="end">SQL история</text>
-                                <text class="wire-label" x="528" y="146">подтверждение</text>
+                                <text class="wire-label" id="active-protocol-label" x="752" y="48" text-anchor="middle"><tspan class="tag-rest">REST</tspan><tspan> / </tspan><tspan class="tag-grpc">gRPC</tspan></text>
 
-                                <g class="badge-n"><circle cx="308" cy="68" r="10"/><text x="308" y="72">1</text></g>
-                                <g class="badge-n"><circle cx="648" cy="68" r="10"/><text x="648" y="72">2</text></g>
-                                <g class="badge-n"><circle cx="943" cy="68" r="10"/><text x="943" y="72">3</text></g>
-                                <g class="badge-n"><circle cx="943" cy="98" r="10"/><text x="943" y="102">4</text></g>
-                                <g class="badge-n"><circle cx="648" cy="98" r="10"/><text x="648" y="102">5</text></g>
-                                <g class="badge-n"><circle cx="468" cy="150" r="10"/><text x="468" y="154">6</text></g>
-                                <g class="badge-n"><circle cx="512" cy="150" r="10"/><text x="512" y="154">7</text></g>
-                                <g class="badge-n"><circle cx="308" cy="98" r="10"/><text x="308" y="102">8</text></g>
+                                <g class="badge-n"><circle cx="445" cy="68" r="10"/><text x="445" y="72">1</text></g>
+                                <g class="badge-n"><circle cx="752" cy="68" r="10"/><text x="752" y="72">2</text></g>
+                                <g class="badge-n"><circle cx="885" cy="172" r="10"/><text x="885" y="176">3</text></g>
+                                <g class="badge-n"><circle cx="929" cy="172" r="10"/><text x="929" y="176">4</text></g>
+                                <g class="badge-n"><circle cx="752" cy="98" r="10"/><text x="752" y="102">5</text></g>
+                                <g class="badge-n"><circle cx="578" cy="172" r="10"/><text x="578" y="176">6</text></g>
+                                <g class="badge-n"><circle cx="622" cy="172" r="10"/><text x="622" y="176">7</text></g>
+                                <g class="badge-n"><circle cx="445" cy="98" r="10"/><text x="445" y="102">8</text></g>
                             </svg>
                         </div>
                     </div>

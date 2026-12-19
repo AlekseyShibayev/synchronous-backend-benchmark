@@ -417,12 +417,6 @@ button:focus-visible,
     text-anchor: middle;
 }
 
-.chip-sub {
-    fill: var(--muted);
-    font-size: 11px;
-    text-anchor: middle;
-}
-
 .wire-line {
     fill: none;
     stroke: var(--muted);
@@ -488,6 +482,7 @@ button:focus-visible,
 .topology.running #active-protocol-label {
     fill: var(--rest);
     font-weight: 600;
+    transform: translateY(-20px);
 }
 
 .topology.protocol-grpc #active-protocol-label {
@@ -505,14 +500,14 @@ button:focus-visible,
 }
 
 .badge-n circle {
-    fill: #1c2333;
-    stroke: #fff;
-    stroke-width: 2.5;
+    fill: #fff;
+    stroke: #b6bfce;
+    stroke-width: 1.5;
 }
 
 .badge-n text {
-    fill: #fff;
-    font-size: 11px;
+    fill: var(--muted);
+    font-size: 10.5px;
     font-weight: 700;
     text-anchor: middle;
 }
