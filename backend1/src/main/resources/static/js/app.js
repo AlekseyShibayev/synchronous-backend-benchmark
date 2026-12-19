@@ -19,25 +19,6 @@ function toggleBlock(contentId, button) {
     button.setAttribute('aria-expanded', String(willExpand));
 }
 
-function syncFaqButton() {
-    const items = Array.from(document.querySelectorAll('#faq-list details'));
-    const button = document.getElementById('faq-toggle');
-    if (!button || items.length === 0) {
-        return;
-    }
-    const allOpen = items.every((item) => item.open);
-    button.textContent = allOpen ? 'Скрыть все' : 'Развернуть все';
-}
-
-function toggleFaq(button) {
-    const items = Array.from(document.querySelectorAll('#faq-list details'));
-    const anyClosed = items.some((item) => !item.open);
-    items.forEach((item) => {
-        item.open = anyClosed;
-    });
-    button.textContent = anyClosed ? 'Скрыть все' : 'Развернуть все';
-}
-
 function setButtonsDisabled(disabled) {
     document.querySelectorAll('button[data-protocol]').forEach((button) => {
         button.disabled = disabled;
@@ -156,8 +137,4 @@ async function runBenchmark(protocol) {
 
 document.addEventListener('DOMContentLoaded', () => {
     loadPreview();
-    syncFaqButton();
-    document.querySelectorAll('#faq-list details').forEach((item) => {
-        item.addEventListener('toggle', syncFaqButton);
-    });
 });

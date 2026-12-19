@@ -65,9 +65,6 @@ class BenchmarkPageControllerTest {
                 .andExpect(content().string(containsString("id=\"preview-content\" class=\"collapsible-content\" hidden")))
                 .andExpect(content().string(containsString("onclick=\"toggleBlock('topology-content', this)\"")))
                 .andExpect(content().string(containsString("onclick=\"toggleBlock('preview-content', this)\"")))
-                .andExpect(content().string(containsString("<h2>FAQ</h2>")))
-                .andExpect(content().string(containsString("id=\"faq-toggle\"")))
-                .andExpect(content().string(containsString("onclick=\"toggleFaq(this)\"")))
                 .andExpect(content().string(containsString("Развернуть")));
     }
 

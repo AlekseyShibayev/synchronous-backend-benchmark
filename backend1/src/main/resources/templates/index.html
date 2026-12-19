@@ -107,35 +107,6 @@
     </section>
 
     <section class="card">
-        <div class="section-head">
-            <h2>FAQ</h2>
-            <button type="button" id="faq-toggle" class="btn-secondary" onclick="toggleFaq(this)">Развернуть все</button>
-        </div>
-        <div id="faq-list" class="faq-list">
-            <details class="faq-item">
-                <summary>Что сравнивает стенд?</summary>
-                <p>Скорость и объём данных при синхронном обмене сообщениями между backend1 и backend2 по REST API и gRPC.</p>
-            </details>
-            <details class="faq-item">
-                <summary>Что означает «Размер данных, байт»?</summary>
-                <p>Это суммарный размер полезной нагрузки запросов, отправленных от backend1 к backend2 за пачку: UTF-8 JSON-тело для REST и сериализованное protobuf-сообщение EchoRequest для gRPC. Транспортные заголовки и ответы не учитываются.</p>
-            </details>
-            <details class="faq-item">
-                <summary>Почему у REST и gRPC разный размер сообщения?</summary>
-                <p>REST передаёт текст JSON с именами полей, а gRPC — компактный бинарный protobuf, поэтому одно и то же сообщение обычно занимает меньше байт в gRPC.</p>
-            </details>
-            <details class="faq-item">
-                <summary>Что показывают цвета и анимация на схеме?</summary>
-                <p>Во время запуска пачки по связям движутся пакеты цвета выбранного протокола: синие для REST, зелёные для gRPC.</p>
-            </details>
-            <details class="faq-item">
-                <summary>Откуда берётся пример сообщения?</summary>
-                <p>backend1 формирует новое первое сообщение пачки с уникальным идентификатором и возвращает его представление для REST и gRPC по запросу GET /api/payload-preview. Кнопка «Обновить пример» создаёт новый пример.</p>
-            </details>
-        </div>
-    </section>
-
-    <section class="card">
         <h2>Параметры запуска</h2>
         <div class="run-form">
             <div class="fields">
