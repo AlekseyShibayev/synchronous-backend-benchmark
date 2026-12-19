@@ -23,6 +23,10 @@ allprojects {
 subprojects {
     apply plugin: 'java'
 
+    base {
+        archivesName = "synchronous-backend-benchmark-${project.name}"
+    }
+
     java {
         toolchain {
             languageVersion = JavaLanguageVersion.of(21)
@@ -40,5 +44,45 @@ subprojects {
 
     tasks.named('test') {
         useJUnitPlatform()
+    }
+}
+
+configure(subprojects.findAll { it.name.startsWith('backend') }) {
+    apply plugin: 'org.openapi.generator'
+
+    openApiGenerate {
+        generatorName = 'spring'
+        inputSpec = "${project.projectDir}/src/main/resources/openapi/${project.name}-api.yaml"
+        outputDir = project.layout.buildDirectory.dir('generated-sources/openapi').get().asFile.absolutePath
+        apiPackage = "io.github.alekseyshibayev.synchronousbackendbenchmark.${project.name}.api"
+        modelPackage = "io.github.alekseyshibayev.synchronousbackendbenchmark.${project.name}.api.model"
+        generateApiTests = false
+        generateModelTests = false
+        generateApiDocumentation = false
+        generateModelDocumentation = false
+        globalProperties = [apis: '', models: '', supportingFiles: 'false']
+        configOptions = [
+                interfaceOnly         : 'true',
+                useSpringBoot4        : 'true',
+                useJackson3           : 'true',
+                useBeanValidation     : 'true',
+                useTags               : 'true',
+                skipDefaultInterface  : 'true',
+                openApiNullable       : 'false',
+                documentationProvider : 'none',
+                annotationLibrary     : 'none'
+        ]
+    }
+
+    sourceSets {
+        main {
+            java {
+                srcDir project.layout.buildDirectory.dir('generated-sources/openapi/src/main/java')
+            }
+        }
+    }
+
+    tasks.named('compileJava') {
+        dependsOn tasks.named('openApiGenerate')
     }
 }

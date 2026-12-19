@@ -1,12 +1,6 @@
 plugins {
-    id 'java'
     id 'org.springframework.boot'
     id 'io.spring.dependency-management'
-    id 'org.openapi.generator'
-}
-
-base {
-    archivesName = 'synchronous-backend-benchmark-backend1'
 }
 
 dependencies {
@@ -22,40 +16,4 @@ dependencies {
     implementation 'org.springdoc:springdoc-openapi-starter-webmvc-ui:3.3.0'
 
     testImplementation 'org.springframework.boot:spring-boot-starter-webmvc-test'
-}
-
-openApiGenerate {
-    generatorName = 'spring'
-    inputSpec = "${projectDir}/src/main/resources/openapi/backend1-api.yaml"
-    outputDir = layout.buildDirectory.dir('generated-sources/openapi').get().asFile.absolutePath
-    apiPackage = 'io.github.alekseyshibayev.synchronousbackendbenchmark.backend1.api'
-    modelPackage = 'io.github.alekseyshibayev.synchronousbackendbenchmark.backend1.api.model'
-    generateApiTests = false
-    generateModelTests = false
-    generateApiDocumentation = false
-    generateModelDocumentation = false
-    globalProperties = [apis: '', models: '', supportingFiles: 'false']
-    configOptions = [
-            interfaceOnly         : 'true',
-            useSpringBoot4        : 'true',
-            useJackson3           : 'true',
-            useBeanValidation     : 'true',
-            useTags               : 'true',
-            skipDefaultInterface  : 'true',
-            openApiNullable       : 'false',
-            documentationProvider : 'none',
-            annotationLibrary     : 'none'
-    ]
-}
-
-sourceSets {
-    main {
-        java {
-            srcDir layout.buildDirectory.dir('generated-sources/openapi/src/main/java')
-        }
-    }
-}
-
-tasks.named('compileJava') {
-    dependsOn tasks.named('openApiGenerate')
 }

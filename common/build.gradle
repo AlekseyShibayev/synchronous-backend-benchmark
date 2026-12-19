@@ -3,10 +3,6 @@ plugins {
     id 'com.google.protobuf'
 }
 
-base {
-    archivesName = 'synchronous-backend-benchmark-common'
-}
-
 dependencies {
     api "io.grpc:grpc-protobuf:${rootProject.ext.grpcVersion}"
     api "io.grpc:grpc-stub:${rootProject.ext.grpcVersion}"
