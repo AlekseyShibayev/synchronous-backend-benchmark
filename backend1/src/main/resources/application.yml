@@ -13,6 +13,12 @@ spring:
       ddl-auto: update
     open-in-view: false
 
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+
 app:
   backend2:
     rest-url: ${BACKEND2_REST_URL:http://localhost:8081}
