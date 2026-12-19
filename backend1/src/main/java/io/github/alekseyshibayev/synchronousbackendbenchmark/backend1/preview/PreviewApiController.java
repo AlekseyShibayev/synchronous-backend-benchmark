@@ -13,11 +13,12 @@ public class PreviewApiController implements PreviewApi {
     private final PayloadPreviewService payloadPreviewService;
 
     @Override
-    public ResponseEntity<PayloadPreviewResponse> getPayloadPreview() {
-        PayloadPreviewService.PayloadPreview preview = payloadPreviewService.preview();
+    public ResponseEntity<PayloadPreviewResponse> getPayloadPreview(Integer itemCount) {
+        PayloadPreviewService.PayloadPreview preview = payloadPreviewService.preview(itemCount);
         PayloadPreviewResponse response = new PayloadPreviewResponse()
                 .externalId(preview.externalId())
                 .text(preview.text())
+                .itemCount(preview.itemCount())
                 .restJson(preview.restJson())
                 .restBytes(preview.restBytes())
                 .grpcText(preview.grpcText())

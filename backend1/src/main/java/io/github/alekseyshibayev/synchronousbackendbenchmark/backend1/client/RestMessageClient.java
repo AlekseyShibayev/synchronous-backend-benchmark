@@ -15,15 +15,15 @@ public class RestMessageClient {
 
     private final RestClient backend2RestClient;
 
-    public int send(String externalId, String text) {
-        byte[] payload = serialize(new MessagePayload(externalId, text));
+    public int send(MessagePayload payload) {
+        byte[] body = serialize(payload);
         backend2RestClient.post()
                 .uri("/api/messages")
                 .contentType(MediaType.APPLICATION_JSON)
-                .body(payload)
+                .body(body)
                 .retrieve()
                 .toBodilessEntity();
-        return payload.length;
+        return body.length;
     }
 
     public static byte[] serialize(MessagePayload payload) {

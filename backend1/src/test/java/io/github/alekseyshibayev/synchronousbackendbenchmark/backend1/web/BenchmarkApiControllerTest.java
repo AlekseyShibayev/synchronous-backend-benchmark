@@ -32,13 +32,13 @@ class BenchmarkApiControllerTest {
 
     @Test
     void runsRestBatchAndReturnsRun() throws Exception {
-        when(benchmarkService.run(Protocol.REST, 5))
+        when(benchmarkService.run(Protocol.REST, 5, 100))
                 .thenReturn(new BenchmarkRun(Protocol.REST, 5, 12.5, 640, Instant.parse("2026-12-19T10:00:00Z")));
 
         mockMvc.perform(post("/api/benchmark-runs")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
-                                {"protocol":"REST","count":5}
+                                {"protocol":"REST","count":5,"itemCount":100}
                                 """))
                 .andExpect(status().isOk())
                 .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_JSON))
@@ -48,18 +48,18 @@ class BenchmarkApiControllerTest {
                 .andExpect(jsonPath("$.payloadBytes").value(640))
                 .andExpect(jsonPath("$.createdAt").value("2026-12-19T10:00:00Z"));
 
-        verify(benchmarkService).run(Protocol.REST, 5);
+        verify(benchmarkService).run(Protocol.REST, 5, 100);
     }
 
     @Test
     void runsGrpcBatchAndReturnsRun() throws Exception {
-        when(benchmarkService.run(Protocol.GRPC, 7))
+        when(benchmarkService.run(Protocol.GRPC, 7, 25))
                 .thenReturn(new BenchmarkRun(Protocol.GRPC, 7, 8.25, 434, Instant.parse("2026-12-19T10:01:00Z")));
 
         mockMvc.perform(post("/api/benchmark-runs")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
-                                {"protocol":"GRPC","count":7}
+                                {"protocol":"GRPC","count":7,"itemCount":25}
                                 """))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.protocol").value("GRPC"))
@@ -68,67 +68,95 @@ class BenchmarkApiControllerTest {
                 .andExpect(jsonPath("$.payloadBytes").value(434))
                 .andExpect(jsonPath("$.createdAt").value("2026-12-19T10:01:00Z"));
 
-        verify(benchmarkService).run(Protocol.GRPC, 7);
+        verify(benchmarkService).run(Protocol.GRPC, 7, 25);
     }
 
     @Test
     void rejectsZeroCount() throws Exception {
         assertBadRequest("""
-                {"protocol":"REST","count":0}
+                {"protocol":"REST","count":0,"itemCount":10}
                 """, "от 1 до 10000");
     }
 
     @Test
     void rejectsCountAboveMaximum() throws Exception {
         assertBadRequest("""
-                {"protocol":"REST","count":10001}
+                {"protocol":"REST","count":10001,"itemCount":10}
                 """, "от 1 до 10000");
     }
 
     @Test
     void rejectsMissingCount() throws Exception {
         assertBadRequest("""
-                {"protocol":"REST"}
+                {"protocol":"REST","itemCount":10}
                 """, "от 1 до 10000");
+    }
+
+    @Test
+    void rejectsMissingItemCount() throws Exception {
+        assertBadRequest("""
+                {"protocol":"REST","count":5}
+                """, "от 1 до 1000");
+    }
+
+    @Test
+    void rejectsZeroItemCount() throws Exception {
+        assertBadRequest("""
+                {"protocol":"REST","count":5,"itemCount":0}
+                """, "от 1 до 1000");
+    }
+
+    @Test
+    void rejectsItemCountAboveMaximum() throws Exception {
+        assertBadRequest("""
+                {"protocol":"GRPC","count":5,"itemCount":1001}
+                """, "от 1 до 1000");
     }
 
     @Test
     void rejectsMissingProtocol() throws Exception {
         assertBadRequest("""
-                {"count":5}
+                {"count":5,"itemCount":10}
                 """, "Укажите протокол");
     }
 
     @Test
     void rejectsUnknownProtocol() throws Exception {
         assertBadRequest("""
-                {"protocol":"SOAP","count":5}
+                {"protocol":"SOAP","count":5,"itemCount":10}
                 """, "Некорректный JSON");
     }
 
     @Test
     void rejectsNonNumericCount() throws Exception {
         assertBadRequest("""
-                {"protocol":"REST","count":"abc"}
+                {"protocol":"REST","count":"abc","itemCount":10}
+                """, "Некорректный JSON");
+    }
+
+    @Test
+    void rejectsNonNumericItemCount() throws Exception {
+        assertBadRequest("""
+                {"protocol":"REST","count":5,"itemCount":"abc"}
                 """, "Некорректный JSON");
     }
 
     @Test
     void returnsBadGatewayWhenBackend2Fails() throws Exception {
-        when(benchmarkService.run(Protocol.REST, 5))
+        when(benchmarkService.run(Protocol.REST, 5, 10))
                 .thenThrow(new BenchmarkExecutionException(
                         "Ошибка вызова backend2 по REST: backend2 недоступен", new RuntimeException()));
 
         mockMvc.perform(post("/api/benchmark-runs")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
-                                {"protocol":"REST","count":5}
+                                {"protocol":"REST","count":5,"itemCount":10}
                                 """))
                 .andExpect(status().isBadGateway())
                 .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_JSON))
                 .andExpect(jsonPath("$.message", containsString("Ошибка вызова backend2")));
 
-        verify(benchmarkService).run(Protocol.REST, 5);
+        verify(benchmarkService).run(Protocol.REST, 5, 10);
     }
 
     private void assertBadRequest(String body, String expectedMessagePart) throws Exception {

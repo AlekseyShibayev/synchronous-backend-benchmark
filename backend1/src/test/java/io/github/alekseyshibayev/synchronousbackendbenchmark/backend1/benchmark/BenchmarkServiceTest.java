@@ -3,8 +3,6 @@ package io.github.alekseyshibayev.synchronousbackendbenchmark.backend1.benchmark
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.anyString;
-import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.times;
@@ -14,6 +12,8 @@ import static org.mockito.Mockito.when;
 
 import io.github.alekseyshibayev.synchronousbackendbenchmark.backend1.client.GrpcMessageClient;
 import io.github.alekseyshibayev.synchronousbackendbenchmark.backend1.client.RestMessageClient;
+import io.github.alekseyshibayev.synchronousbackendbenchmark.common.message.MessageItem;
+import io.github.alekseyshibayev.synchronousbackendbenchmark.common.message.MessagePayload;
 import java.util.List;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -44,21 +44,28 @@ class BenchmarkServiceTest {
     }
 
     @Test
-    void sendsSequentialRestBatchAndSavesRunWithPayloadBytes() {
-        when(restMessageClient.send(anyString(), anyString())).thenReturn(120);
+    void sendsSequentialRestBatchWithGeneratedItemsAndSavesRunWithPayloadBytes() {
+        when(restMessageClient.send(any(MessagePayload.class))).thenReturn(120);
         when(repository.save(any(BenchmarkRun.class))).thenAnswer(invocation -> invocation.getArgument(0));
-        ArgumentCaptor<String> ids = ArgumentCaptor.forClass(String.class);
-        ArgumentCaptor<String> texts = ArgumentCaptor.forClass(String.class);
+        ArgumentCaptor<MessagePayload> payloads = ArgumentCaptor.forClass(MessagePayload.class);
 
-        BenchmarkRun run = service.run(Protocol.REST, 3);
+        BenchmarkRun run = service.run(Protocol.REST, 3, 4);
 
-        verify(restMessageClient, times(3)).send(ids.capture(), texts.capture());
+        verify(restMessageClient, times(3)).send(payloads.capture());
         verifyNoInteractions(grpcMessageClient);
-        List<String> sentIds = ids.getAllValues();
+        List<MessagePayload> sent = payloads.getAllValues();
+        List<String> sentIds = sent.stream().map(MessagePayload::externalId).toList();
         assertThat(sentIds).hasSize(3).doesNotHaveDuplicates();
         String batchPrefix = sentIds.get(0).substring(0, sentIds.get(0).length() - 2);
         assertThat(sentIds).containsExactly(batchPrefix + "-1", batchPrefix + "-2", batchPrefix + "-3");
-        assertThat(texts.getAllValues()).allSatisfy(text -> assertThat(text).startsWith("message-"));
+        assertThat(sent).allSatisfy(payload -> {
+            assertThat(payload.text()).startsWith("message-");
+            assertThat(payload.items()).hasSize(4);
+            assertThat(payload.items()).extracting(MessageItem::key)
+                    .containsExactly("item-1", "item-2", "item-3", "item-4");
+            assertThat(payload.items()).allSatisfy(item ->
+                    assertThat(item.value()).startsWith("value-" + batchPrefix + "-"));
+        });
         assertThat(run.getProtocol()).isEqualTo(Protocol.REST);
         assertThat(run.getRequestCount()).isEqualTo(3);
         assertThat(run.getDurationMs()).isPositive();
@@ -71,21 +78,22 @@ class BenchmarkServiceTest {
     }
 
     @Test
-    void sendsSequentialGrpcBatchAndSavesRunWithPayloadBytes() {
-        when(grpcMessageClient.send(anyString(), anyString())).thenReturn(80);
+    void sendsSequentialGrpcBatchWithGeneratedItemsAndSavesRunWithPayloadBytes() {
+        when(grpcMessageClient.send(any(MessagePayload.class))).thenReturn(80);
         when(repository.save(any(BenchmarkRun.class))).thenAnswer(invocation -> invocation.getArgument(0));
-        ArgumentCaptor<String> ids = ArgumentCaptor.forClass(String.class);
+        ArgumentCaptor<MessagePayload> payloads = ArgumentCaptor.forClass(MessagePayload.class);
 
-        BenchmarkRun run = service.run(Protocol.GRPC, 2);
+        BenchmarkRun run = service.run(Protocol.GRPC, 2, 5);
 
-        verify(grpcMessageClient, times(2)).send(ids.capture(), anyString());
+        verify(grpcMessageClient, times(2)).send(payloads.capture());
         verifyNoInteractions(restMessageClient);
         InOrder order = Mockito.inOrder(grpcMessageClient);
-        List<String> sentIds = ids.getAllValues();
-        order.verify(grpcMessageClient).send(eq(sentIds.get(0)), anyString());
-        order.verify(grpcMessageClient).send(eq(sentIds.get(1)), anyString());
-        assertThat(sentIds.get(0)).endsWith("-1");
-        assertThat(sentIds.get(1)).endsWith("-2");
+        List<MessagePayload> sent = payloads.getAllValues();
+        order.verify(grpcMessageClient).send(sent.get(0));
+        order.verify(grpcMessageClient).send(sent.get(1));
+        assertThat(sent.get(0).externalId()).endsWith("-1");
+        assertThat(sent.get(1).externalId()).endsWith("-2");
+        assertThat(sent).allSatisfy(payload -> assertThat(payload.items()).hasSize(5));
         assertThat(run.getProtocol()).isEqualTo(Protocol.GRPC);
         assertThat(run.getRequestCount()).isEqualTo(2);
         assertThat(run.getDurationMs()).isPositive();
@@ -95,7 +103,7 @@ class BenchmarkServiceTest {
 
     @Test
     void rejectsZeroCount() {
-        assertThatThrownBy(() -> service.run(Protocol.REST, 0))
+        assertThatThrownBy(() -> service.run(Protocol.REST, 0, 10))
                 .isInstanceOf(IllegalArgumentException.class)
                 .hasMessageContaining("от 1 до 10000");
         verifyNoInteractions(restMessageClient, grpcMessageClient, repository);
@@ -103,24 +111,40 @@ class BenchmarkServiceTest {
 
     @Test
     void rejectsCountAboveMaximum() {
-        assertThatThrownBy(() -> service.run(Protocol.GRPC, 10_001))
+        assertThatThrownBy(() -> service.run(Protocol.GRPC, 10_001, 10))
                 .isInstanceOf(IllegalArgumentException.class)
                 .hasMessageContaining("от 1 до 10000");
         verifyNoInteractions(restMessageClient, grpcMessageClient, repository);
     }
 
     @Test
+    void rejectsZeroItemCount() {
+        assertThatThrownBy(() -> service.run(Protocol.REST, 1, 0))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessageContaining("от 1 до 1000");
+        verifyNoInteractions(restMessageClient, grpcMessageClient, repository);
+    }
+
+    @Test
+    void rejectsItemCountAboveMaximum() {
+        assertThatThrownBy(() -> service.run(Protocol.GRPC, 1, 1_001))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessageContaining("от 1 до 1000");
+        verifyNoInteractions(restMessageClient, grpcMessageClient, repository);
+    }
+
+    @Test
     void stopsBatchWithoutSavingWhenBackend2Fails() {
         doThrow(new IllegalStateException("connection refused"))
-                .when(grpcMessageClient).send(anyString(), anyString());
+                .when(grpcMessageClient).send(any(MessagePayload.class));
 
-        assertThatThrownBy(() -> service.run(Protocol.GRPC, 3))
+        assertThatThrownBy(() -> service.run(Protocol.GRPC, 3, 2))
                 .isInstanceOf(BenchmarkExecutionException.class)
                 .hasMessageContaining("gRPC")
                 .hasMessageContaining("connection refused");
 
-        verify(grpcMessageClient, times(1)).send(anyString(), anyString());
-        verify(restMessageClient, never()).send(anyString(), anyString());
+        verify(grpcMessageClient, times(1)).send(any(MessagePayload.class));
+        verify(restMessageClient, never()).send(any(MessagePayload.class));
         verify(repository, never()).save(any());
     }
 }

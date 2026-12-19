@@ -20,6 +20,7 @@ public class ApiExceptionHandler {
         if (fieldError != null) {
             message = switch (fieldError.getField()) {
                 case "count" -> "Количество сообщений должно быть от 1 до 10000";
+                case "itemCount" -> "Количество элементов в сообщении должно быть от 1 до 1000";
                 case "protocol" -> "Укажите протокол REST или GRPC";
                 default -> fieldError.getDefaultMessage() == null ? message : fieldError.getDefaultMessage();
             };

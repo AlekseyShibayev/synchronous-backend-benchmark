@@ -9,9 +9,15 @@ service MessageService {
   rpc Echo (EchoRequest) returns (EchoResponse);
 }
 
+message MessageItem {
+  string key = 1;
+  string value = 2;
+}
+
 message EchoRequest {
   string external_id = 1;
   string text = 2;
+  repeated MessageItem items = 3;
 }
 
 message EchoResponse {

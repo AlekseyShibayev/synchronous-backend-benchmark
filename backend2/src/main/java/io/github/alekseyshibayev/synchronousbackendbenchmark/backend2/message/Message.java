@@ -28,12 +28,16 @@ public class Message {
     @Column(name = "text", nullable = false, length = MessageContract.TEXT_MAX_LENGTH)
     private String text;
 
+    @Column(name = "items_json", nullable = false, columnDefinition = "text")
+    private String itemsJson;
+
     @Column(name = "processed_at", nullable = false)
     private Instant processedAt;
 
-    public Message(String externalId, String text, Instant processedAt) {
+    public Message(String externalId, String text, String itemsJson, Instant processedAt) {
         this.externalId = externalId;
         this.text = text;
+        this.itemsJson = itemsJson;
         this.processedAt = processedAt;
     }
 }

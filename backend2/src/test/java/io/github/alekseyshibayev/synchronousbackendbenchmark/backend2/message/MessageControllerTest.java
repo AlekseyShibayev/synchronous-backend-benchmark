@@ -1,6 +1,7 @@
 package io.github.alekseyshibayev.synchronousbackendbenchmark.backend2.message;
 
 import static org.hamcrest.Matchers.containsString;
+import static org.mockito.ArgumentMatchers.anyList;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
@@ -11,7 +12,9 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import io.github.alekseyshibayev.synchronousbackendbenchmark.common.message.MessageItem;
 import java.time.Instant;
+import java.util.List;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
@@ -31,13 +34,19 @@ class MessageControllerTest {
     @Test
     void returnsEchoResponseForValidMessage() throws Exception {
         Instant processedAt = Instant.parse("2026-12-19T10:15:30Z");
-        when(messageService.process("run-1", "hello"))
-                .thenReturn(new Message("run-1", "hello", processedAt));
+        List<MessageItem> items = List.of(
+                new MessageItem("item-1", "value-1"),
+                new MessageItem("item-2", "value-2"));
+        when(messageService.process("run-1", "hello", items))
+                .thenReturn(new Message("run-1", "hello", "[]", processedAt));
 
         mockMvc.perform(post("/api/messages")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
-                                {"externalId":"run-1","text":"hello"}
+                                {"externalId":"run-1","text":"hello","items":[
+                                  {"key":"item-1","value":"value-1"},
+                                  {"key":"item-2","value":"value-2"}
+                                ]}
                                 """))
                 .andExpect(status().isOk())
                 .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_JSON))
@@ -45,7 +54,7 @@ class MessageControllerTest {
                 .andExpect(jsonPath("$.text").value("hello"))
                 .andExpect(jsonPath("$.processedAt").value("2026-12-19T10:15:30Z"));
 
-        verify(messageService).process("run-1", "hello");
+        verify(messageService).process("run-1", "hello", items);
     }
 
     @Test
@@ -53,12 +62,12 @@ class MessageControllerTest {
         mockMvc.perform(post("/api/messages")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
-                                {"externalId":"run-1","text":" "}
+                                {"externalId":"run-1","text":" ","items":[{"key":"item-1","value":"value-1"}]}
                                 """))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.message", containsString("text")));
 
-        verify(messageService, never()).process(anyString(), anyString());
+        verify(messageService, never()).process(anyString(), anyString(), anyList());
     }
 
     @Test
@@ -66,12 +75,51 @@ class MessageControllerTest {
         mockMvc.perform(post("/api/messages")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
-                                {"externalId":"run-1"}
+                                {"externalId":"run-1","items":[{"key":"item-1","value":"value-1"}]}
                                 """))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.message", containsString("text")));
 
-        verify(messageService, never()).process(anyString(), anyString());
+        verify(messageService, never()).process(anyString(), anyString(), anyList());
+    }
+
+    @Test
+    void rejectsMissingItemsWithBadRequest() throws Exception {
+        mockMvc.perform(post("/api/messages")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"externalId":"run-1","text":"hello"}
+                                """))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.message", containsString("items")));
+
+        verifyNoInteractions(messageService);
+    }
+
+    @Test
+    void rejectsEmptyItemsWithBadRequest() throws Exception {
+        mockMvc.perform(post("/api/messages")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"externalId":"run-1","text":"hello","items":[]}
+                                """))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.message", containsString("items")));
+
+        verifyNoInteractions(messageService);
+    }
+
+    @Test
+    void rejectsBlankItemFieldWithBadRequest() throws Exception {
+        mockMvc.perform(post("/api/messages")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"externalId":"run-1","text":"hello","items":[{"key":" ","value":"value-1"}]}
+                                """))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.message", containsString("items")));
+
+        verifyNoInteractions(messageService);
     }
 
     @Test
@@ -79,7 +127,7 @@ class MessageControllerTest {
         mockMvc.perform(post("/api/messages")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
-                                {"externalId":" ","text":"hello"}
+                                {"externalId":" ","text":"hello","items":[{"key":"item-1","value":"value-1"}]}
                                 """))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.message", containsString("externalId")));

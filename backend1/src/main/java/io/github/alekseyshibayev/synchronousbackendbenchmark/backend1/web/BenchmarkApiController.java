@@ -21,7 +21,7 @@ public class BenchmarkApiController implements BenchmarksApi {
     @Override
     public ResponseEntity<BenchmarkRunResponse> runBenchmark(BenchmarkRunRequest benchmarkRunRequest) {
         Protocol protocol = Protocol.valueOf(benchmarkRunRequest.getProtocol().name());
-        BenchmarkRun run = benchmarkService.run(protocol, benchmarkRunRequest.getCount());
+        BenchmarkRun run = benchmarkService.run(protocol, benchmarkRunRequest.getCount(), benchmarkRunRequest.getItemCount());
         BenchmarkRunResponse response = new BenchmarkRunResponse()
                 .id(run.getId())
                 .protocol(BenchmarkProtocol.fromValue(run.getProtocol().name()))

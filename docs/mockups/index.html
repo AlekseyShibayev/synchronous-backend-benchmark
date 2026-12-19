@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>10 вариантов дизайна фронта — Synchronous Backend Benchmark</title>
+<style>
+  :root { --bg:#f5f6f8; --card:#fff; --text:#1c2333; --muted:#667085; --border:#dfe3ea; --rest:#2563eb; --grpc:#0b7a5c; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--text); font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif; line-height:1.45; }
+  .page { max-width:1280px; margin:0 auto; padding:32px 20px 64px; }
+  h1 { margin:0 0 6px; font-size:26px; }
+  .lead { margin:0 0 24px; color:var(--muted); font-size:14px; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(520px,1fr)); gap:20px; }
+  @media (max-width:600px) { .grid { grid-template-columns:1fr; } }
+  .item { background:var(--card); border:1px solid var(--border); border-radius:10px; overflow:hidden; }
+  .item header { padding:12px 16px; border-bottom:1px solid var(--border); display:flex; align-items:baseline; gap:10px; flex-wrap:wrap; }
+  .num { font-weight:700; font-size:13px; color:#fff; background:var(--text); border-radius:6px; padding:2px 8px; }
+  .item h2 { margin:0; font-size:15px; }
+  .item header span.desc { font-size:12px; color:var(--muted); flex-basis:100%; }
+  .shot { display:block; width:100%; height:auto; background:#eef0f4; aspect-ratio:16/10; object-fit:cover; }
+  .missing { padding:40px; text-align:center; color:var(--muted); font-size:13px; }
+</style>
+</head>
+<body>
+<main class="page">
+  <h1>10 вариантов дизайна фронта</h1>
+  <p class="lead">Synchronous Backend Benchmark · лёгкий и простой интерфейс без библиотек · клик по картинке открывает её в полном размере</p>
+  <div class="grid" id="grid"></div>
+</main>
+<script>
+const variants = [
+  ["Строгий минимализм", "Белый фон, тонкие линии, один синий и один зелёный акцент. Одна колонка: заголовок, форма, таблица."],
+  ["Редакционный", "Бумажный фон, линии вместо карточек, крупная типографика, много воздуха."],
+  ["Технический моно", "Моноширинные подписи и цифры, острые углы, пунктирные разделители, компактная панель сверху."],
+  ["Компактный дашборд", "Две колонки: слева запуск, справа результаты и сравнение REST vs gRPC."],
+  ["Форма-первый экран", "Сегментированный переключатель REST | gRPC, крупное поле количества, одна кнопка, результаты ниже."],
+  ["Сравнение бок о бок", "Две карточки REST и gRPC рядом с крупными метриками времени и размера."],
+  ["Результаты сверху", "Таблица и сводка на первом экране, форма запуска — компактной строкой ниже."],
+  ["Мягкий минимализм", "Светлый серо-голубой фон, белые карточки с тонкой рамкой, полосы сравнения."],
+  ["Инженерный чертёж", "Лёгкая сетка, моноширинный шрифт, схема потока между сервисами и БД."],
+  ["Однокэкранный компакт", "Узкая панель управления сверху и таблица с inline-полосами сразу под ней."]
+];
+const exts = ["png", "jpg", "jpeg", "webp", "gif", "avif"];
+const grid = document.getElementById("grid");
+variants.forEach(([title, desc], i) => {
+  const n = String(i + 1).padStart(2, "0");
+  const item = document.createElement("article");
+  item.className = "item";
+  const header = document.createElement("header");
+  header.innerHTML = `<span class="num">${i + 1}</span><h2>${title}</h2><span class="desc">${desc}</span>`;
+  item.appendChild(header);
+  const img = document.createElement("img");
+  img.className = "shot";
+  img.alt = `Вариант ${i + 1}: ${title}`;
+  let idx = 0;
+  img.onerror = () => {
+    idx += 1;
+    if (idx < exts.length) {
+      img.src = `variant-${n}.${exts[idx]}`;
+    } else {
+      const ph = document.createElement("div");
+      ph.className = "missing";
+      ph.textContent = "Изображение ещё не сохранено";
+      img.replaceWith(ph);
+    }
+  };
+  img.src = `variant-${n}.${exts[0]}`;
+  img.onclick = () => window.open(img.src, "_blank");
+  item.appendChild(img);
+  grid.appendChild(item);
+});
+</script>
+</body>
+</html>

@@ -2,7 +2,8 @@ package io.github.alekseyshibayev.synchronousbackendbenchmark.backend1.benchmark
 
 import io.github.alekseyshibayev.synchronousbackendbenchmark.backend1.client.GrpcMessageClient;
 import io.github.alekseyshibayev.synchronousbackendbenchmark.backend1.client.RestMessageClient;
-import io.github.alekseyshibayev.synchronousbackendbenchmark.common.message.MessageContract;
+import io.github.alekseyshibayev.synchronousbackendbenchmark.backend1.message.MessagePayloadFactory;
+import io.github.alekseyshibayev.synchronousbackendbenchmark.common.message.MessagePayload;
 import java.time.Instant;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
@@ -19,18 +20,18 @@ public class BenchmarkService {
     private final GrpcMessageClient grpcMessageClient;
     private final BenchmarkRunRepository repository;
 
-    public BenchmarkRun run(Protocol protocol, int count) {
+    public BenchmarkRun run(Protocol protocol, int count, int itemCount) {
         validateCount(count);
+        MessagePayloadFactory.validateItemCount(itemCount);
         String batchId = UUID.randomUUID().toString();
         long totalPayloadBytes = 0;
         long startNanos = System.nanoTime();
         try {
             for (int i = 1; i <= count; i++) {
-                String externalId = batchId + "-" + i;
-                String text = MessageContract.TEXT_PREFIX + batchId + "-" + i;
+                MessagePayload payload = MessagePayloadFactory.create(batchId, i, itemCount);
                 totalPayloadBytes += protocol == Protocol.REST
-                        ? restMessageClient.send(externalId, text)
-                        : grpcMessageClient.send(externalId, text);
+                        ? restMessageClient.send(payload)
+                        : grpcMessageClient.send(payload);
             }
         } catch (RuntimeException e) {
             throw new BenchmarkExecutionException(

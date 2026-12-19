@@ -17,11 +17,15 @@ public class ApiExceptionHandler {
         FieldError fieldError = exception.getBindingResult().getFieldErrors().stream().findFirst().orElse(null);
         String message = "Некорректное тело запроса";
         if (fieldError != null) {
-            message = switch (fieldError.getField()) {
-                case "externalId" -> "Поле externalId обязательно, не должно быть пустым и длиннее 100 символов";
-                case "text" -> "Поле text обязательно, не должно быть пустым и длиннее 1000 символов";
-                default -> fieldError.getDefaultMessage() == null ? message : fieldError.getDefaultMessage();
-            };
+            if (fieldError.getField().startsWith("items")) {
+                message = "Поле items обязательно: от 1 до 1000 элементов с непустыми key (до 100 символов) и value (до 500 символов)";
+            } else {
+                message = switch (fieldError.getField()) {
+                    case "externalId" -> "Поле externalId обязательно, не должно быть пустым и длиннее 100 символов";
+                    case "text" -> "Поле text обязательно, не должно быть пустым и длиннее 1000 символов";
+                    default -> fieldError.getDefaultMessage() == null ? message : fieldError.getDefaultMessage();
+                };
+            }
         }
         return error(HttpStatus.BAD_REQUEST, message);
     }

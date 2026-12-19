@@ -1,7 +1,7 @@
 const errorBox = document.getElementById('error');
-const topology = document.getElementById('topology');
+const topology = document.getElementById('request-flow');
 const protocolLabel = document.getElementById('active-protocol-label');
-const DEFAULT_PROTOCOL_LABEL = protocolLabel ? protocolLabel.textContent : 'REST / gRPC';
+const DEFAULT_PROTOCOL_LABEL = protocolLabel ? protocolLabel.textContent : 'REST / gRPC запрос';
 
 function showError(message) {
     errorBox.textContent = message;
@@ -33,13 +33,12 @@ function setLinkActive(name, active) {
 }
 
 function setNodeBusy(name, busy) {
-    const node = document.querySelector(`.node[data-node="${name}"]`);
-    if (node) {
+    document.querySelectorAll(`.flow-party[data-node="${name}"]`).forEach((node) => {
         node.classList.toggle('busy', busy);
-    }
+    });
 }
 
-function setTopologyRunning(active, protocol, count) {
+function setTopologyRunning(active, protocol, count, itemCount) {
     if (!topology) {
         return;
     }
@@ -52,7 +51,7 @@ function setTopologyRunning(active, protocol, count) {
 
     if (active) {
         const label = protocol === 'REST' ? 'REST' : 'gRPC';
-        protocolLabel.textContent = `${label} · ${count} сообщ.`;
+        protocolLabel.textContent = `${label} · ${count} сообщ. × ${itemCount} элем.`;
     } else {
         protocolLabel.textContent = DEFAULT_PROTOCOL_LABEL;
     }
@@ -69,8 +68,17 @@ async function loadPreview() {
     }
     restBox.textContent = 'Загрузка примера…';
     grpcBox.textContent = 'Загрузка примера…';
+    const itemInput = document.getElementById('item-count');
+    const rawItemValue = itemInput ? itemInput.value.trim() : '';
+    let previewUrl = '/api/payload-preview';
+    if (rawItemValue !== '') {
+        const itemCount = Number(rawItemValue);
+        if (Number.isInteger(itemCount) && itemCount >= 1 && itemCount <= 1000) {
+            previewUrl += '?itemCount=' + encodeURIComponent(itemCount);
+        }
+    }
     try {
-        const response = await fetch('/api/payload-preview', {headers: {'Accept': 'application/json'}});
+        const response = await fetch(previewUrl, {headers: {'Accept': 'application/json'}});
         if (!response.ok) {
             throw new Error('HTTP ' + response.status);
         }
@@ -90,6 +98,8 @@ async function loadPreview() {
 async function runBenchmark(protocol) {
     const input = document.getElementById('count');
     const rawValue = input.value.trim();
+    const itemInput = document.getElementById('item-count');
+    const rawItemValue = itemInput.value.trim();
     errorBox.hidden = true;
 
     let count = null;
@@ -101,14 +111,23 @@ async function runBenchmark(protocol) {
         }
     }
 
+    let itemCount = null;
+    if (rawItemValue !== '') {
+        itemCount = Number(rawItemValue);
+        if (!Number.isInteger(itemCount)) {
+            showError('Количество элементов в сообщении должно быть целым числом от 1 до 1000');
+            return;
+        }
+    }
+
     setButtonsDisabled(true);
-    setTopologyRunning(true, protocol, count === null ? '?' : count);
+    setTopologyRunning(true, protocol, count === null ? '?' : count, itemCount === null ? '?' : itemCount);
     let succeeded = false;
     try {
         const response = await fetch('/api/benchmark-runs', {
             method: 'POST',
             headers: {'Content-Type': 'application/json'},
-            body: JSON.stringify({protocol: protocol, count: count})
+            body: JSON.stringify({protocol: protocol, count: count, itemCount: itemCount})
         });
         if (!response.ok) {
             let message = 'Ошибка выполнения запроса';

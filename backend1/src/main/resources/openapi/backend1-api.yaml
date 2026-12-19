@@ -2,7 +2,7 @@ openapi: 3.0.3
 info:
   title: Synchronous Backend Benchmark — backend1 API
   version: 0.0.1
-  description: REST API для запуска замеров синхронной пачки сообщений в backend2.
+  description: REST API для запуска замеров синхронной пачки сообщений в backend2 и предпросмотра отправляемых сообщений.
 servers:
   - url: /
 paths:
@@ -45,6 +45,17 @@ paths:
       operationId: getPayloadPreview
       summary: Показать пример сообщения в REST и gRPC
       description: Возвращает пример первого сообщения новой пачки в виде JSON для REST и текстового представления protobuf для gRPC.
+      parameters:
+        - name: itemCount
+          in: query
+          required: false
+          description: Количество элементов в коллекции items примера сообщения
+          schema:
+            type: integer
+            format: int32
+            minimum: 1
+            maximum: 1000
+            default: 100
       responses:
         '200':
           description: Пример отправляемого сообщения
@@ -52,6 +63,12 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/PayloadPreviewResponse'
+        '400':
+          description: Некорректный запрос
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
 components:
   schemas:
     PayloadPreviewResponse:
@@ -59,6 +76,7 @@ components:
       required:
         - externalId
         - text
+        - itemCount
         - restJson
         - restBytes
         - grpcText
@@ -69,6 +87,10 @@ components:
           type: string
         text:
           type: string
+        itemCount:
+          type: integer
+          format: int32
+          description: Количество элементов в коллекции items
         restJson:
           type: string
           description: Отформатированный JSON-запрос для REST
@@ -97,6 +119,7 @@ components:
       required:
         - protocol
         - count
+        - itemCount
       properties:
         protocol:
           $ref: '#/components/schemas/BenchmarkProtocol'
@@ -106,6 +129,12 @@ components:
           minimum: 1
           maximum: 10000
           description: Количество сообщений в пачке
+        itemCount:
+          type: integer
+          format: int32
+          minimum: 1
+          maximum: 1000
+          description: Количество элементов в коллекции items каждого сообщения
     BenchmarkRunResponse:
       type: object
       required:

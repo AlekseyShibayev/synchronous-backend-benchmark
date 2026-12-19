@@ -5,9 +5,11 @@ import io.github.alekseyshibayev.synchronousbackendbenchmark.backend2.message.Me
 import io.github.alekseyshibayev.synchronousbackendbenchmark.common.grpc.EchoRequest;
 import io.github.alekseyshibayev.synchronousbackendbenchmark.common.grpc.EchoResponse;
 import io.github.alekseyshibayev.synchronousbackendbenchmark.common.grpc.MessageServiceGrpc;
+import io.github.alekseyshibayev.synchronousbackendbenchmark.common.message.MessageItem;
 import io.grpc.Status;
 import io.grpc.stub.StreamObserver;
 import java.time.format.DateTimeFormatter;
+import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
@@ -19,14 +21,17 @@ public class MessageGrpcService extends MessageServiceGrpc.MessageServiceImplBas
 
     @Override
     public void echo(EchoRequest request, StreamObserver<EchoResponse> responseObserver) {
-        if (request.getExternalId().isBlank() || request.getText().isBlank()) {
+        if (request.getExternalId().isBlank() || request.getText().isBlank() || !hasValidItems(request)) {
             responseObserver.onError(Status.INVALID_ARGUMENT
-                    .withDescription("external_id и text не должны быть пустыми")
+                    .withDescription("external_id, text и элементы items не должны быть пустыми")
                     .asRuntimeException());
             return;
         }
         try {
-            Message saved = messageService.process(request.getExternalId(), request.getText());
+            List<MessageItem> items = request.getItemsList().stream()
+                    .map(item -> new MessageItem(item.getKey(), item.getValue()))
+                    .toList();
+            Message saved = messageService.process(request.getExternalId(), request.getText(), items);
             EchoResponse response = EchoResponse.newBuilder()
                     .setExternalId(saved.getExternalId())
                     .setText(saved.getText())
@@ -40,5 +45,13 @@ public class MessageGrpcService extends MessageServiceGrpc.MessageServiceImplBas
                     .withCause(e)
                     .asRuntimeException());
         }
+    }
+
+    private static boolean hasValidItems(EchoRequest request) {
+        if (request.getItemsCount() == 0) {
+            return false;
+        }
+        return request.getItemsList().stream()
+                .allMatch(item -> !item.getKey().isBlank() && !item.getValue().isBlank());
     }
 }
