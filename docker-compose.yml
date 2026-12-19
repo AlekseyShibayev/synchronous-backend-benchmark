@@ -62,7 +62,7 @@ services:
       BACKEND2_REST_URL: http://backend2:8081
       BACKEND2_GRPC_HOST: backend2
     ports:
-      - "8080:8080"
+      - "127.0.0.1:8080:8080"
     depends_on:
       db1:
         condition: service_healthy
