@@ -1,7 +1,7 @@
 const errorBox = document.getElementById('error');
 const topology = document.getElementById('request-flow');
 const protocolLabel = document.getElementById('active-protocol-label');
-const DEFAULT_PROTOCOL_LABEL = protocolLabel ? protocolLabel.textContent : 'REST / gRPC запрос';
+const DEFAULT_PROTOCOL_LABEL = protocolLabel ? protocolLabel.innerHTML : 'REST / gRPC';
 
 function showError(message) {
     errorBox.textContent = message;
@@ -53,7 +53,7 @@ function setTopologyRunning(active, protocol, count, itemCount) {
         const label = protocol === 'REST' ? 'REST' : 'gRPC';
         protocolLabel.textContent = `${label} · ${count} сообщ. × ${itemCount} элем.`;
     } else {
-        protocolLabel.textContent = DEFAULT_PROTOCOL_LABEL;
+        protocolLabel.innerHTML = DEFAULT_PROTOCOL_LABEL;
     }
 }
 

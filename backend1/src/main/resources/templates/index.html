@@ -40,7 +40,7 @@
 
         <section class="card results-card">
             <h2>Результаты замеров</h2>
-            <div class="table-wrap">
+            <div class="table-wrap" role="region" aria-label="Результаты замеров" tabindex="0">
                 <table class="results">
                     <thead>
                     <tr>
@@ -78,77 +78,105 @@
                 </div>
             </div>
             <div id="info-content" class="collapsible-content" hidden>
-                <div class="request-flow" id="request-flow">
-                    <div class="request-flow-item" data-link="front-backend1">
-                        <div class="flow-row request">
-                            <span class="flow-party" data-node="front">Браузер</span>
-                            <span class="flow-arrow">
-                                <span class="flow-line"><span class="packet"></span></span>
-                                <span class="flow-caption">HTTP-запрос</span>
-                            </span>
-                            <span class="flow-party" data-node="backend1">backend1</span>
-                        </div>
-                        <div class="flow-row response">
-                            <span class="flow-party">Браузер</span>
-                            <span class="flow-arrow">
-                                <span class="flow-line"><span class="packet"></span></span>
-                                <span class="flow-caption">HTTP-ответ (HTML или JSON)</span>
-                            </span>
-                            <span class="flow-party" data-node="backend1">backend1</span>
+                <div class="topology-panel">
+                    <div class="topology-scroll">
+                        <div class="topology" id="request-flow">
+                            <svg class="topology-wires" viewBox="0 0 1200 260" role="img"
+                                 aria-label="Схема работы приложения: браузер, backend1, backend2, db1 и db2">
+                                <defs>
+                                    <marker id="ar" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+                                        <path d="M0,0 L8,4 L0,8 Z" fill="#2563eb"/>
+                                    </marker>
+                                    <marker id="ag" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+                                        <path d="M0,0 L8,4 L0,8 Z" fill="#0b7a5c"/>
+                                    </marker>
+                                    <marker id="am" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+                                        <path d="M0,0 L8,4 L0,8 Z" fill="#556176"/>
+                                    </marker>
+                                </defs>
+
+                                <g class="wire" data-link="front-backend1">
+                                    <line class="wire-line request" x1="222" y1="68" x2="395" y2="68" pathLength="100"/>
+                                    <line class="wire-pulse" x1="222" y1="68" x2="395" y2="68" pathLength="100"/>
+                                    <line class="wire-line response" x1="395" y1="98" x2="222" y2="98" pathLength="100"/>
+                                    <line class="wire-pulse" x1="395" y1="98" x2="222" y2="98" pathLength="100"/>
+                                </g>
+                                <g class="wire" data-link="backend1-backend2">
+                                    <line class="wire-line request default-rest" x1="582" y1="68" x2="715" y2="68" pathLength="100"/>
+                                    <line class="wire-pulse" x1="582" y1="68" x2="715" y2="68" pathLength="100"/>
+                                    <line class="wire-line response default-grpc" x1="715" y1="98" x2="582" y2="98" pathLength="100"/>
+                                    <line class="wire-pulse" x1="715" y1="98" x2="582" y2="98" pathLength="100"/>
+                                </g>
+                                <g class="wire" data-link="backend2-db2">
+                                    <line class="wire-line request" x1="902" y1="68" x2="985" y2="68" pathLength="100"/>
+                                    <line class="wire-pulse" x1="902" y1="68" x2="985" y2="68" pathLength="100"/>
+                                    <line class="wire-line response" x1="985" y1="98" x2="902" y2="98" pathLength="100"/>
+                                    <line class="wire-pulse" x1="985" y1="98" x2="902" y2="98" pathLength="100"/>
+                                </g>
+                                <g class="wire" data-link="backend1-db1">
+                                    <line class="wire-line request" x1="468" y1="112" x2="468" y2="185" pathLength="100"/>
+                                    <line class="wire-pulse" x1="468" y1="112" x2="468" y2="185" pathLength="100"/>
+                                    <line class="wire-line response" x1="512" y1="185" x2="512" y2="112" pathLength="100"/>
+                                    <line class="wire-pulse" x1="512" y1="185" x2="512" y2="112" pathLength="100"/>
+                                </g>
+
+                                <g class="flow-party" data-node="front">
+                                    <rect class="chip-bg" x="40" y="40" width="180" height="62" rx="31"/>
+                                    <text class="chip-title" x="130" y="67">Браузер</text>
+                                    <text class="chip-sub" x="130" y="85">Thymeleaf + fetch</text>
+                                </g>
+                                <g class="flow-party main" data-node="backend1">
+                                    <rect class="chip-halo" x="37" y="37" width="186" height="68" rx="34"/>
+                                    <rect class="chip-bg" x="400" y="40" width="180" height="62" rx="31"/>
+                                    <text class="chip-title" x="490" y="67">backend1</text>
+                                    <text class="chip-sub" x="490" y="85">UI · REST API · бенчмарк</text>
+                                </g>
+                                <g class="flow-party" data-node="database1">
+                                    <rect class="chip-bg" x="400" y="190" width="180" height="62" rx="31"/>
+                                    <text class="chip-title" x="490" y="217">db1</text>
+                                    <text class="chip-sub" x="490" y="235">история замеров</text>
+                                </g>
+                                <g class="flow-party" data-node="backend2">
+                                    <rect class="chip-bg" x="720" y="40" width="180" height="62" rx="31"/>
+                                    <text class="chip-title" x="810" y="67">backend2</text>
+                                    <text class="chip-sub" x="810" y="85">REST + gRPC echo</text>
+                                </g>
+                                <g class="flow-party" data-node="database2">
+                                    <rect class="chip-bg" x="990" y="40" width="180" height="62" rx="31"/>
+                                    <text class="chip-title" x="1080" y="67">db2</text>
+                                    <text class="chip-sub" x="1080" y="85">сообщения</text>
+                                </g>
+
+                                <text class="wire-label label-rest" x="226" y="48">HTTP-запрос</text>
+                                <text class="wire-label" x="216" y="120">HTML / JSON</text>
+                                <text class="wire-label" id="active-protocol-label" x="558" y="26"><tspan class="tag-rest">REST</tspan><tspan> / </tspan><tspan class="tag-grpc">gRPC</tspan></text>
+                                <text class="wire-label" x="552" y="120">echo-ответ</text>
+                                <text class="wire-label" x="892" y="48">SQL save</text>
+                                <text class="wire-label" x="532" y="146">SQL история</text>
+                                <text class="wire-label" x="348" y="156">подтверждение</text>
+
+                                <g class="badge-n"><circle cx="308" cy="68" r="10"/><text x="308" y="72">1</text></g>
+                                <g class="badge-n"><circle cx="648" cy="68" r="10"/><text x="648" y="72">2</text></g>
+                                <g class="badge-n"><circle cx="943" cy="68" r="10"/><text x="943" y="72">3</text></g>
+                                <g class="badge-n"><circle cx="943" cy="98" r="10"/><text x="943" y="102">4</text></g>
+                                <g class="badge-n"><circle cx="648" cy="98" r="10"/><text x="648" y="102">5</text></g>
+                                <g class="badge-n"><circle cx="468" cy="150" r="10"/><text x="468" y="154">6</text></g>
+                                <g class="badge-n"><circle cx="512" cy="150" r="10"/><text x="512" y="154">7</text></g>
+                                <g class="badge-n"><circle cx="308" cy="98" r="10"/><text x="308" y="102">8</text></g>
+                            </svg>
                         </div>
                     </div>
-                    <div class="request-flow-item" data-link="backend1-db1">
-                        <div class="flow-row request">
-                            <span class="flow-party" data-node="backend1">backend1</span>
-                            <span class="flow-arrow">
-                                <span class="flow-line"><span class="packet"></span></span>
-                                <span class="flow-caption">SQL-запрос (история замеров)</span>
-                            </span>
-                            <span class="flow-party" data-node="database1">db1</span>
+                    <div class="topology-legend">
+                        <div class="legend-card">
+                            <b>Время</b>Измеряется на backend1 вокруг пачки последовательных вызовов backend2.
                         </div>
-                        <div class="flow-row response">
-                            <span class="flow-party" data-node="backend1">backend1</span>
-                            <span class="flow-arrow">
-                                <span class="flow-line"><span class="packet"></span></span>
-                                <span class="flow-caption">результат запроса</span>
-                            </span>
-                            <span class="flow-party" data-node="database1">db1</span>
+                        <div class="legend-card">
+                            <b>Размер данных</b>Только полезная нагрузка запросов: JSON-тело или
+                            <span class="mono">EchoRequest</span>.
                         </div>
-                    </div>
-                    <div class="request-flow-item" data-link="backend1-backend2">
-                        <div class="flow-row request">
-                            <span class="flow-party" data-node="backend1">backend1</span>
-                            <span class="flow-arrow">
-                                <span class="flow-line"><span class="packet"></span></span>
-                                <span class="flow-caption" id="active-protocol-label">REST / gRPC запрос</span>
-                            </span>
-                            <span class="flow-party" data-node="backend2">backend2</span>
-                        </div>
-                        <div class="flow-row response">
-                            <span class="flow-party" data-node="backend1">backend1</span>
-                            <span class="flow-arrow">
-                                <span class="flow-line"><span class="packet"></span></span>
-                                <span class="flow-caption">echo-ответ (JSON или protobuf)</span>
-                            </span>
-                            <span class="flow-party" data-node="backend2">backend2</span>
-                        </div>
-                    </div>
-                    <div class="request-flow-item" data-link="backend2-db2">
-                        <div class="flow-row request">
-                            <span class="flow-party" data-node="backend2">backend2</span>
-                            <span class="flow-arrow">
-                                <span class="flow-line"><span class="packet"></span></span>
-                                <span class="flow-caption">SQL-запрос (сохранение сообщения)</span>
-                            </span>
-                            <span class="flow-party" data-node="database2">db2</span>
-                        </div>
-                        <div class="flow-row response">
-                            <span class="flow-party" data-node="backend2">backend2</span>
-                            <span class="flow-arrow">
-                                <span class="flow-line"><span class="packet"></span></span>
-                                <span class="flow-caption">подтверждение</span>
-                            </span>
-                            <span class="flow-party" data-node="database2">db2</span>
+                        <div class="legend-card">
+                            <b>Протокол</b>REST — синий (<span class="mono">POST /api/messages</span>),
+                            gRPC — зелёный (<span class="mono">MessageService/Echo</span>).
                         </div>
                     </div>
                 </div>
