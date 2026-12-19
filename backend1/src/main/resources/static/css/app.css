@@ -433,33 +433,6 @@ button:focus-visible,
     text-anchor: middle;
 }
 
-.topology-legend {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 12px;
-    margin-top: 12px;
-}
-
-.legend-card {
-    border: 1px solid var(--border);
-    border-radius: 8px;
-    padding: 10px 12px;
-    font-size: 12px;
-    color: var(--muted);
-    background: #fbfcfe;
-}
-
-.legend-card b {
-    display: block;
-    color: var(--text);
-    font-size: 12px;
-    margin-bottom: 2px;
-}
-
-.mono {
-    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-}
-
 @keyframes wire-flow {
     from {
         stroke-dashoffset: 0;
@@ -595,12 +568,6 @@ code {
     .preview-panel .code-block {
         white-space: pre;
         overflow-wrap: normal;
-    }
-}
-
-@media (max-width: 700px) {
-    .topology-legend {
-        grid-template-columns: 1fr;
     }
 }
 
