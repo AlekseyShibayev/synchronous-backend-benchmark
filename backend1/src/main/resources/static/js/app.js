@@ -90,25 +90,6 @@ function highlightJsonLine(line) {
     return result + escapeHtml(line.slice(lastIndex));
 }
 
-function highlightGrpcLine(line) {
-    const tokenPattern = /("(?:\\.|[^"\\])*")|(\b[A-Za-z_][A-Za-z0-9_]*(?=\s*:))|([{}])/g;
-    let result = '';
-    let lastIndex = 0;
-    let match;
-    while ((match = tokenPattern.exec(line)) !== null) {
-        result += escapeHtml(line.slice(lastIndex, match.index));
-        if (match[1] !== undefined) {
-            result += '<span class="tok-string">' + escapeHtml(match[1]) + '</span>';
-        } else if (match[2] !== undefined) {
-            result += '<span class="tok-key">' + escapeHtml(match[2]) + '</span>';
-        } else {
-            result += '<span class="tok-punct">' + escapeHtml(match[3]) + '</span>';
-        }
-        lastIndex = tokenPattern.lastIndex;
-    }
-    return result + escapeHtml(line.slice(lastIndex));
-}
-
 function ellipsisLine() {
     return {ellipsis: true};
 }
@@ -151,32 +132,6 @@ function buildRestLines(restJson, itemCount) {
     return lines;
 }
 
-function buildGrpcLines(grpcText, itemCount) {
-    const lines = grpcText.replace(/\n+$/, '').split('\n');
-    if (itemCount <= 1) {
-        return lines;
-    }
-    const start = lines.findIndex((line) => line.trim() === 'items {');
-    if (start === -1) {
-        return lines;
-    }
-    let depth = 0;
-    let end = start;
-    for (let index = start; index < lines.length; index++) {
-        if (lines[index].includes('{')) {
-            depth++;
-        }
-        if (lines[index].includes('}')) {
-            depth--;
-        }
-        if (depth === 0) {
-            end = index;
-            break;
-        }
-    }
-    return [...lines.slice(0, end + 1), ellipsisLine()];
-}
-
 function renderPreview(sourceBox, gutter, lines, highlighter) {
     gutter.textContent = lines.map((ignored, index) => index + 1).join('\n');
     sourceBox.innerHTML = lines.map((line) => {
@@ -194,14 +149,11 @@ function showPreviewMessage(sourceBox, gutter, message) {
 
 async function loadPreview() {
     const restBox = document.getElementById('preview-rest-json');
-    const grpcBox = document.getElementById('preview-grpc-text');
     const restGutter = document.getElementById('preview-rest-gutter');
-    const grpcGutter = document.getElementById('preview-grpc-gutter');
-    if (!restBox || !grpcBox) {
+    if (!restBox || !restGutter) {
         return;
     }
     showPreviewMessage(restBox, restGutter, 'Загрузка примера…');
-    showPreviewMessage(grpcBox, grpcGutter, 'Загрузка примера…');
     const itemInput = document.getElementById('item-count');
     const rawItemValue = itemInput ? itemInput.value.trim() : '';
     let previewUrl = '/api/payload-preview';
@@ -221,11 +173,9 @@ async function loadPreview() {
         const data = await response.json();
         const itemCount = requestedItemCount ?? data.itemCount;
         renderPreview(restBox, restGutter, buildRestLines(data.restJson, itemCount), highlightJsonLine);
-        renderPreview(grpcBox, grpcGutter, buildGrpcLines(data.grpcText, itemCount), highlightGrpcLine);
     } catch (error) {
         const message = 'Не удалось загрузить пример: ' + error.message;
         showPreviewMessage(restBox, restGutter, message);
-        showPreviewMessage(grpcBox, grpcGutter, message);
     }
 }
 

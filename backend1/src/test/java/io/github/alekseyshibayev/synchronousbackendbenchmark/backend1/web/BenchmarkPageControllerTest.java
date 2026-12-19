@@ -64,7 +64,7 @@ class BenchmarkPageControllerTest {
                 .andExpect(content().string(containsString("echo-ответ")))
                 .andExpect(content().string(containsString("Как выглядят отправляемые сообщения")))
                 .andExpect(content().string(containsString("id=\"preview-rest-json\"")))
-                .andExpect(content().string(containsString("id=\"preview-grpc-text\"")))
+                .andExpect(content().string(containsString("Псевдокод объекта в формате JSON.")))
                 .andExpect(content().string(containsString("onclick=\"loadPreview()\"")))
                 .andExpect(content().string(containsString("id=\"info-content\" class=\"collapsible-content\" hidden")))
                 .andExpect(content().string(containsString("onclick=\"toggleBlock('info-content', this)\"")))
