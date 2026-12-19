@@ -5,22 +5,19 @@ import io.github.alekseyshibayev.synchronousbackendbenchmark.common.grpc.Message
 import io.github.alekseyshibayev.synchronousbackendbenchmark.common.grpc.MessageServiceGrpc;
 import io.github.alekseyshibayev.synchronousbackendbenchmark.common.message.MessagePayload;
 import io.grpc.ManagedChannel;
-import io.grpc.ManagedChannelBuilder;
 import java.time.Duration;
 import java.util.concurrent.TimeUnit;
-import org.springframework.beans.factory.annotation.Value;
+import lombok.RequiredArgsConstructor;
+import org.springframework.grpc.client.GrpcChannelFactory;
 import org.springframework.stereotype.Component;
 
 @Component
+@RequiredArgsConstructor
 public class GrpcMessageClient {
 
     private static final Duration MAX_CALL_TIMEOUT = Duration.ofSeconds(10);
 
-    @Value("${app.backend2.grpc.host:localhost}")
-    private String host;
-
-    @Value("${app.backend2.grpc.port:9090}")
-    private int port;
+    private final GrpcChannelFactory channelFactory;
 
     public int send(MessagePayload payload, Duration timeout) {
         Duration effectiveTimeout = timeout.compareTo(MAX_CALL_TIMEOUT) < 0 ? timeout : MAX_CALL_TIMEOUT;
@@ -28,9 +25,7 @@ public class GrpcMessageClient {
             effectiveTimeout = Duration.ofMillis(1);
         }
         EchoRequest request = toRequest(payload);
-        ManagedChannel channel = ManagedChannelBuilder.forAddress(host, port)
-                .usePlaintext()
-                .build();
+        ManagedChannel channel = channelFactory.createChannel("backend2");
         try {
             MessageServiceGrpc.newBlockingStub(channel)
                     .withDeadlineAfter(Math.max(1, effectiveTimeout.toMillis()), TimeUnit.MILLISECONDS)

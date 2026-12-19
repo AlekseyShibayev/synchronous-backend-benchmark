@@ -14,6 +14,12 @@ spring:
     hibernate:
       ddl-auto: none
     open-in-view: false
+  grpc:
+    client:
+      channels:
+        backend2:
+          address: ${BACKEND2_GRPC_HOST:localhost}:${BACKEND2_GRPC_PORT:9090}
+          negotiation-type: plaintext
 
 management:
   endpoints:

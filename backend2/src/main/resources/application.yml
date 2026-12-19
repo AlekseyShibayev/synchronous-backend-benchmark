@@ -14,13 +14,12 @@ spring:
     hibernate:
       ddl-auto: none
     open-in-view: false
+  grpc:
+    server:
+      port: ${GRPC_PORT:9090}
 
 management:
   endpoints:
     web:
       exposure:
         include: health
-
-app:
-  grpc:
-    port: ${GRPC_PORT:9090}

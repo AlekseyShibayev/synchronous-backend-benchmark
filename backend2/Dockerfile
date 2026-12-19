@@ -4,6 +4,7 @@ FROM gradle:9.9.1-jdk21 AS build
 WORKDIR /home/gradle/project
 COPY --chown=gradle:gradle settings.gradle build.gradle ./
 COPY --chown=gradle:gradle common/build.gradle common/build.gradle
+COPY --chown=gradle:gradle backend2/build.gradle backend2/build.gradle
 COPY --chown=gradle:gradle common/src common/src
 COPY --chown=gradle:gradle backend2/src backend2/src
 RUN mkdir -p backend1

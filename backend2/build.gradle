@@ -1,0 +1,3 @@
+dependencies {
+    implementation 'org.springframework.grpc:spring-grpc-spring-boot-starter:1.0.3'
+}
