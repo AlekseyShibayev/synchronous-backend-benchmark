@@ -88,7 +88,7 @@ async function loadPreview() {
 }
 
 async function runBenchmark(protocol) {
-    const input = document.getElementById(protocol === 'REST' ? 'restCount' : 'grpcCount');
+    const input = document.getElementById('count');
     const rawValue = input.value.trim();
     errorBox.hidden = true;
 

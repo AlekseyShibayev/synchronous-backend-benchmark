@@ -15,13 +15,13 @@
 
     <section class="card">
         <div class="section-head">
-            <h2>Как работают приложения сейчас</h2>
+            <h2>Как работает приложение</h2>
             <div class="head-controls">
-                <button type="button" class="btn-secondary" aria-expanded="false" aria-controls="topology-content"
-                        onclick="toggleBlock('topology-content', this)">Развернуть</button>
+                <button type="button" class="btn-secondary" aria-expanded="false" aria-controls="info-content"
+                        onclick="toggleBlock('info-content', this)">Развернуть</button>
             </div>
         </div>
-        <div id="topology-content" class="collapsible-content" hidden>
+        <div id="info-content" class="collapsible-content" hidden>
             <div class="topology" id="topology">
                 <div class="node" data-node="front">
                     <span class="node-title">Браузер</span>
@@ -63,45 +63,39 @@
                 </div>
             </div>
             <p class="hint">Во время запуска пачки по связям движутся пакеты выбранного протокола.</p>
-        </div>
-    </section>
 
-    <section class="card">
-        <div class="section-head">
-            <h2>Как выглядят отправляемые сообщения</h2>
-            <div class="head-controls">
-                <button type="button" id="preview-refresh" class="btn-secondary" onclick="loadPreview()">Обновить пример</button>
-                <button type="button" class="btn-secondary" aria-expanded="false" aria-controls="preview-content"
-                        onclick="toggleBlock('preview-content', this)">Развернуть</button>
-            </div>
-        </div>
-        <div id="preview-content" class="collapsible-content" hidden>
-            <p class="hint">Пример первого сообщения новой пачки. Сначала показан JSON для REST, под ним — аналог для gRPC (бинарный protobuf, ниже его текстовое представление).</p>
-            <div class="preview-grid">
-                <article class="preview-card">
-                    <header>
-                        <span class="badge badge-rest">REST</span>
-                        <code>POST /api/messages</code>
-                        <span id="preview-rest-size" class="size-badge">—</span>
-                    </header>
-                    <pre id="preview-rest-json" class="code-block">Загрузка примера…</pre>
-                    <footer>
-                        <span>Content-Type: application/json</span>
-                        <span>размер — компактного тела в сети</span>
-                    </footer>
-                </article>
-                <article class="preview-card">
-                    <header>
-                        <span class="badge badge-grpc">gRPC</span>
-                        <code id="preview-grpc-method">MessageService/Echo</code>
-                        <span id="preview-grpc-size" class="size-badge">—</span>
-                    </header>
-                    <pre id="preview-grpc-text" class="code-block">Загрузка примера…</pre>
-                    <footer>
-                        <span>protobuf EchoRequest</span>
-                        <span>unary · binary</span>
-                    </footer>
-                </article>
+            <div class="preview-section">
+                <div class="section-head">
+                    <h3>Как выглядят отправляемые сообщения</h3>
+                    <button type="button" id="preview-refresh" class="btn-secondary" onclick="loadPreview()">Обновить пример</button>
+                </div>
+                <p class="hint">Пример первого сообщения новой пачки. Сначала показан JSON для REST, под ним — аналог для gRPC (бинарный protobuf, ниже его текстовое представление).</p>
+                <div class="preview-grid">
+                    <article class="preview-card">
+                        <header>
+                            <span class="badge badge-rest">REST</span>
+                            <code>POST /api/messages</code>
+                            <span id="preview-rest-size" class="size-badge">—</span>
+                        </header>
+                        <pre id="preview-rest-json" class="code-block">Загрузка примера…</pre>
+                        <footer>
+                            <span>Content-Type: application/json</span>
+                            <span>размер — компактного тела в сети</span>
+                        </footer>
+                    </article>
+                    <article class="preview-card">
+                        <header>
+                            <span class="badge badge-grpc">gRPC</span>
+                            <code id="preview-grpc-method">MessageService/Echo</code>
+                            <span id="preview-grpc-size" class="size-badge">—</span>
+                        </header>
+                        <pre id="preview-grpc-text" class="code-block">Загрузка примера…</pre>
+                        <footer>
+                            <span>protobuf EchoRequest</span>
+                            <span>unary · binary</span>
+                        </footer>
+                    </article>
+                </div>
             </div>
         </div>
     </section>
@@ -111,12 +105,8 @@
         <div class="run-form">
             <div class="fields">
                 <div class="field">
-                    <label for="restCount">Сообщений по REST</label>
-                    <input id="restCount" name="restCount" type="number" min="1" max="10000" step="1" value="10">
-                </div>
-                <div class="field">
-                    <label for="grpcCount">Сообщений по gRPC</label>
-                    <input id="grpcCount" name="grpcCount" type="number" min="1" max="10000" step="1" value="10">
+                    <label for="count">Количество сообщений</label>
+                    <input id="count" name="count" type="number" min="1" max="10000" step="1" value="10">
                 </div>
             </div>
             <div class="actions">

@@ -6,7 +6,6 @@ COPY --chown=gradle:gradle backend1/build.gradle backend1/build.gradle
 COPY --chown=gradle:gradle backend2/build.gradle backend2/build.gradle
 COPY --chown=gradle:gradle common/src common/src
 COPY --chown=gradle:gradle backend1/src backend1/src
-COPY --chown=gradle:gradle backend2/src backend2/src
 RUN gradle :backend1:bootJar --no-daemon -x test
 
 FROM eclipse-temurin:21-jre

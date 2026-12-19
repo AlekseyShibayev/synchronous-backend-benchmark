@@ -32,8 +32,6 @@ subprojects {
     dependencies {
         compileOnly "org.projectlombok:lombok:${rootProject.ext.lombokVersion}"
         annotationProcessor "org.projectlombok:lombok:${rootProject.ext.lombokVersion}"
-        testCompileOnly "org.projectlombok:lombok:${rootProject.ext.lombokVersion}"
-        testAnnotationProcessor "org.projectlombok:lombok:${rootProject.ext.lombokVersion}"
     }
 
     tasks.withType(JavaCompile).configureEach {

@@ -5,7 +5,6 @@ COPY --chown=gradle:gradle common/build.gradle common/build.gradle
 COPY --chown=gradle:gradle backend1/build.gradle backend1/build.gradle
 COPY --chown=gradle:gradle backend2/build.gradle backend2/build.gradle
 COPY --chown=gradle:gradle common/src common/src
-COPY --chown=gradle:gradle backend1/src backend1/src
 COPY --chown=gradle:gradle backend2/src backend2/src
 RUN gradle :backend2:bootJar --no-daemon -x test
 
