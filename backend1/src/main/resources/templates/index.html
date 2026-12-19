@@ -67,7 +67,7 @@
             <div class="preview-section">
                 <div class="section-head">
                     <h3>Как выглядят отправляемые сообщения</h3>
-                    <button type="button" id="preview-refresh" class="btn-secondary" onclick="loadPreview()">Обновить пример</button>
+                    <button type="button" class="btn-secondary" onclick="loadPreview()">Обновить пример</button>
                 </div>
                 <p class="hint">Пример первого сообщения новой пачки. Сначала показан JSON для REST, под ним — аналог для gRPC (бинарный protobuf, ниже его текстовое представление).</p>
                 <div class="preview-grid">
@@ -102,19 +102,17 @@
 
     <section class="card">
         <h2>Параметры запуска</h2>
-        <div class="run-form">
-            <div class="fields">
-                <div class="field">
-                    <label for="count">Количество сообщений</label>
-                    <input id="count" name="count" type="number" min="1" max="10000" step="1" value="10">
-                </div>
+        <div class="fields">
+            <div class="field">
+                <label for="count">Количество сообщений</label>
+                <input id="count" name="count" type="number" min="1" max="10000" step="1" value="10">
             </div>
-            <div class="actions">
-                <button type="button" data-protocol="REST" class="btn btn-rest"
-                        onclick="runBenchmark('REST')">Запустить REST</button>
-                <button type="button" data-protocol="GRPC" class="btn btn-grpc"
-                        onclick="runBenchmark('GRPC')">Запустить gRPC</button>
-            </div>
+        </div>
+        <div class="actions">
+            <button type="button" data-protocol="REST" class="btn btn-rest"
+                    onclick="runBenchmark('REST')">Запустить REST</button>
+            <button type="button" data-protocol="GRPC" class="btn btn-grpc"
+                    onclick="runBenchmark('GRPC')">Запустить gRPC</button>
         </div>
         <div id="error" class="alert" role="alert" hidden></div>
         <p class="hint">Сообщения внутри пачки отправляются последовательно. Время измеряется на backend1.</p>
