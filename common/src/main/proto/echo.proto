@@ -1,0 +1,22 @@
+syntax = "proto3";
+
+package io.github.alekseyshibayev.synchronousbackendbenchmark.echo.v1;
+
+option java_multiple_files = true;
+option java_package = "io.github.alekseyshibayev.synchronousbackendbenchmark.common.grpc";
+option java_outer_classname = "EchoProto";
+
+service MessageService {
+  rpc Echo (EchoRequest) returns (EchoResponse);
+}
+
+message EchoRequest {
+  string external_id = 1;
+  string text = 2;
+}
+
+message EchoResponse {
+  string external_id = 1;
+  string text = 2;
+  string processed_at = 3;
+}

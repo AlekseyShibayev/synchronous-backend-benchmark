@@ -1,0 +1,13 @@
+build/
+.gradle/
+.idea/
+*.iml
+*.class
+out/
+.vscode/
+.DS_Store
+*.log
+.env
+.env.*
+.agents/
+.openspec-target

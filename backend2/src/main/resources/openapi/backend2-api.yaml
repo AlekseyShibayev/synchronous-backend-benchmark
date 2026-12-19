@@ -1,0 +1,76 @@
+openapi: 3.0.3
+info:
+  title: Synchronous Backend Benchmark — backend2 API
+  version: 0.0.1
+  description: REST API приёма синхронных сообщений с echo-ответом и сохранением в БД backend2.
+servers:
+  - url: /
+paths:
+  /api/messages:
+    post:
+      tags:
+        - messages
+      operationId: receiveMessage
+      summary: Принять сообщение и вернуть echo-ответ
+      description: Сохраняет сообщение в БД backend2 и возвращает его текст с временем обработки.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MessageRequest'
+      responses:
+        '200':
+          description: Сообщение сохранено, возвращён echo-ответ
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MessageResponse'
+        '400':
+          description: Некорректное тело запроса
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+components:
+  schemas:
+    MessageRequest:
+      type: object
+      required:
+        - externalId
+        - text
+      properties:
+        externalId:
+          type: string
+          minLength: 1
+          maxLength: 100
+          pattern: '(?s).*\S.*'
+          description: Идентификатор сообщения, не должен состоять из одних пробелов
+        text:
+          type: string
+          minLength: 1
+          maxLength: 1000
+          pattern: '(?s).*\S.*'
+          description: Текст сообщения, не должен состоять из одних пробелов
+    MessageResponse:
+      type: object
+      required:
+        - externalId
+        - text
+        - processedAt
+      properties:
+        externalId:
+          type: string
+        text:
+          type: string
+        processedAt:
+          type: string
+          description: Момент обработки в формате ISO-8601
+    ErrorResponse:
+      type: object
+      required:
+        - message
+      properties:
+        message:
+          type: string
+          description: Понятное пользователю описание ошибки

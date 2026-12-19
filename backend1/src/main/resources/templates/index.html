@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Synchronous Backend Benchmark — сравнение REST и gRPC</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}" href="/css/app.css">
+</head>
+<body>
+<main class="page">
+    <header class="hero">
+        <h1>Synchronous Backend Benchmark</h1>
+        <p>Сравнение синхронного обмена сообщениями между двумя бекендами по REST и gRPC</p>
+    </header>
+
+    <section class="card">
+        <div class="section-head">
+            <h2>Как работают приложения сейчас</h2>
+            <div class="head-controls">
+                <button type="button" class="btn-secondary" aria-expanded="false" aria-controls="topology-content"
+                        onclick="toggleBlock('topology-content', this)">Развернуть</button>
+            </div>
+        </div>
+        <div id="topology-content" class="collapsible-content" hidden>
+            <div class="topology" id="topology">
+                <div class="node" data-node="front">
+                    <span class="node-title">Браузер</span>
+                    <span class="node-sub">Thymeleaf + JS</span>
+                </div>
+                <div class="link" data-link="front-backend1">
+                    <span class="link-label">HTTP · JSON</span>
+                    <span class="link-line"><span class="packet"></span></span>
+                </div>
+                <div class="stack">
+                    <div class="node" data-node="backend1">
+                        <span class="node-title">backend1</span>
+                        <span class="node-sub">Spring Boot · :8080</span>
+                    </div>
+                    <div class="link vertical" data-link="backend1-db1">
+                        <span class="link-line"><span class="packet"></span></span>
+                    </div>
+                    <div class="node db" data-node="database1">
+                        <span class="node-title">db1</span>
+                        <span class="node-sub">PostgreSQL</span>
+                    </div>
+                </div>
+                <div class="link" data-link="backend1-backend2">
+                    <span class="link-label" id="active-protocol-label">REST / gRPC</span>
+                    <span class="link-line"><span class="packet"></span></span>
+                </div>
+                <div class="stack">
+                    <div class="node" data-node="backend2">
+                        <span class="node-title">backend2</span>
+                        <span class="node-sub">REST :8081 · gRPC :9090</span>
+                    </div>
+                    <div class="link vertical" data-link="backend2-db2">
+                        <span class="link-line"><span class="packet"></span></span>
+                    </div>
+                    <div class="node db" data-node="database2">
+                        <span class="node-title">db2</span>
+                        <span class="node-sub">PostgreSQL</span>
+                    </div>
+                </div>
+            </div>
+            <p class="hint">Во время запуска пачки по связям движутся пакеты выбранного протокола.</p>
+        </div>
+    </section>
+
+    <section class="card">
+        <div class="section-head">
+            <h2>Как выглядят отправляемые сообщения</h2>
+            <div class="head-controls">
+                <button type="button" id="preview-refresh" class="btn-secondary" onclick="loadPreview()">Обновить пример</button>
+                <button type="button" class="btn-secondary" aria-expanded="false" aria-controls="preview-content"
+                        onclick="toggleBlock('preview-content', this)">Развернуть</button>
+            </div>
+        </div>
+        <div id="preview-content" class="collapsible-content" hidden>
+            <p class="hint">Пример первого сообщения новой пачки. Сначала показан JSON для REST, под ним — аналог для gRPC (бинарный protobuf, ниже его текстовое представление).</p>
+            <div class="preview-grid">
+                <article class="preview-card">
+                    <header>
+                        <span class="badge badge-rest">REST</span>
+                        <code>POST /api/messages</code>
+                        <span id="preview-rest-size" class="size-badge">—</span>
+                    </header>
+                    <pre id="preview-rest-json" class="code-block">Загрузка примера…</pre>
+                    <footer>
+                        <span>Content-Type: application/json</span>
+                        <span>размер — компактного тела в сети</span>
+                    </footer>
+                </article>
+                <article class="preview-card">
+                    <header>
+                        <span class="badge badge-grpc">gRPC</span>
+                        <code id="preview-grpc-method">MessageService/Echo</code>
+                        <span id="preview-grpc-size" class="size-badge">—</span>
+                    </header>
+                    <pre id="preview-grpc-text" class="code-block">Загрузка примера…</pre>
+                    <footer>
+                        <span>protobuf EchoRequest</span>
+                        <span>unary · binary</span>
+                    </footer>
+                </article>
+            </div>
+        </div>
+    </section>
+
+    <section class="card">
+        <div class="section-head">
+            <h2>FAQ</h2>
+            <button type="button" id="faq-toggle" class="btn-secondary" onclick="toggleFaq(this)">Развернуть все</button>
+        </div>
+        <div id="faq-list" class="faq-list">
+            <details class="faq-item">
+                <summary>Что сравнивает стенд?</summary>
+                <p>Скорость и объём данных при синхронном обмене сообщениями между backend1 и backend2 по REST API и gRPC.</p>
+            </details>
+            <details class="faq-item">
+                <summary>Что означает «Размер данных, байт»?</summary>
+                <p>Это суммарный размер полезной нагрузки запросов, отправленных от backend1 к backend2 за пачку: UTF-8 JSON-тело для REST и сериализованное protobuf-сообщение EchoRequest для gRPC. Транспортные заголовки и ответы не учитываются.</p>
+            </details>
+            <details class="faq-item">
+                <summary>Почему у REST и gRPC разный размер сообщения?</summary>
+                <p>REST передаёт текст JSON с именами полей, а gRPC — компактный бинарный protobuf, поэтому одно и то же сообщение обычно занимает меньше байт в gRPC.</p>
+            </details>
+            <details class="faq-item">
+                <summary>Что показывают цвета и анимация на схеме?</summary>
+                <p>Во время запуска пачки по связям движутся пакеты цвета выбранного протокола: синие для REST, зелёные для gRPC.</p>
+            </details>
+            <details class="faq-item">
+                <summary>Откуда берётся пример сообщения?</summary>
+                <p>backend1 формирует новое первое сообщение пачки с уникальным идентификатором и возвращает его представление для REST и gRPC по запросу GET /api/payload-preview. Кнопка «Обновить пример» создаёт новый пример.</p>
+            </details>
+        </div>
+    </section>
+
+    <section class="card">
+        <h2>Параметры запуска</h2>
+        <div class="run-form">
+            <div class="fields">
+                <div class="field">
+                    <label for="restCount">Сообщений по REST</label>
+                    <input id="restCount" name="restCount" type="number" min="1" max="10000" step="1" value="10">
+                </div>
+                <div class="field">
+                    <label for="grpcCount">Сообщений по gRPC</label>
+                    <input id="grpcCount" name="grpcCount" type="number" min="1" max="10000" step="1" value="10">
+                </div>
+            </div>
+            <div class="actions">
+                <button type="button" data-protocol="REST" class="btn btn-rest"
+                        onclick="runBenchmark('REST')">Запустить REST</button>
+                <button type="button" data-protocol="GRPC" class="btn btn-grpc"
+                        onclick="runBenchmark('GRPC')">Запустить gRPC</button>
+            </div>
+        </div>
+        <div id="error" class="alert" role="alert" hidden></div>
+        <p class="hint">Сообщения внутри пачки отправляются последовательно. Время измеряется на backend1.</p>
+    </section>
+
+    <section class="card">
+        <h2>Результаты замеров</h2>
+        <div class="table-wrap">
+            <table class="results">
+                <thead>
+                <tr>
+                    <th>Тип запроса</th>
+                    <th>Количество запросов</th>
+                    <th>Время выполнения, ms</th>
+                    <th>Размер данных, байт</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="row : ${history}">
+                    <td>
+                        <span class="badge"
+                              th:classappend="${row.type == 'REST' ? 'badge-rest' : 'badge-grpc'}"
+                              th:text="${row.type}">REST</span>
+                    </td>
+                    <td th:text="${row.requestCount}">10</td>
+                    <td th:text="${row.durationMs}">42.500</td>
+                    <td th:text="${row.payloadBytes}">0</td>
+                </tr>
+                <tr th:if="${#lists.isEmpty(history)}">
+                    <td colspan="4" class="empty">Результатов пока нет — запустите первую пачку.</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+</main>
+<script th:src="@{/js/app.js}" src="/js/app.js"></script>
+</body>
+</html>

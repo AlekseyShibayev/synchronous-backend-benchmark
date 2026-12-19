@@ -1,0 +1,49 @@
+package io.github.alekseyshibayev.synchronousbackendbenchmark.backend1.web;
+
+import io.github.alekseyshibayev.synchronousbackendbenchmark.backend1.api.model.ErrorResponse;
+import io.github.alekseyshibayev.synchronousbackendbenchmark.backend1.benchmark.BenchmarkExecutionException;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.http.converter.HttpMessageNotReadableException;
+import org.springframework.validation.FieldError;
+import org.springframework.web.bind.MethodArgumentNotValidException;
+import org.springframework.web.bind.annotation.ExceptionHandler;
+import org.springframework.web.bind.annotation.RestControllerAdvice;
+
+@RestControllerAdvice
+public class ApiExceptionHandler {
+
+    @ExceptionHandler(MethodArgumentNotValidException.class)
+    public ResponseEntity<ErrorResponse> handleValidation(MethodArgumentNotValidException exception) {
+        FieldError fieldError = exception.getBindingResult().getFieldErrors().stream().findFirst().orElse(null);
+        String message = "Некорректный запрос";
+        if (fieldError != null) {
+            message = switch (fieldError.getField()) {
+                case "count" -> "Количество сообщений должно быть от 1 до 10000";
+                case "protocol" -> "Укажите протокол REST или GRPC";
+                default -> fieldError.getDefaultMessage() == null ? message : fieldError.getDefaultMessage();
+            };
+        }
+        return error(HttpStatus.BAD_REQUEST, message);
+    }
+
+    @ExceptionHandler(HttpMessageNotReadableException.class)
+    public ResponseEntity<ErrorResponse> handleUnreadable(HttpMessageNotReadableException exception) {
+        return error(HttpStatus.BAD_REQUEST, "Некорректный JSON-запрос: проверьте типы и значения полей");
+    }
+
+    @ExceptionHandler(IllegalArgumentException.class)
+    public ResponseEntity<ErrorResponse> handleIllegalArgument(IllegalArgumentException exception) {
+        String message = exception.getMessage() == null ? "Некорректный запрос" : exception.getMessage();
+        return error(HttpStatus.BAD_REQUEST, message);
+    }
+
+    @ExceptionHandler(BenchmarkExecutionException.class)
+    public ResponseEntity<ErrorResponse> handleBackend2Failure(BenchmarkExecutionException exception) {
+        return error(HttpStatus.BAD_GATEWAY, exception.getMessage());
+    }
+
+    private static ResponseEntity<ErrorResponse> error(HttpStatus status, String message) {
+        return ResponseEntity.status(status).body(new ErrorResponse().message(message));
+    }
+}

@@ -1,0 +1,23 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: synchronous-backend-benchmark-backend1
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/benchmark1}
+    username: ${DB_USERNAME:benchmark}
+    password: ${DB_PASSWORD:benchmark}
+  jpa:
+    hibernate:
+      ddl-auto: update
+    open-in-view: false
+  thymeleaf:
+    cache: false
+
+app:
+  backend2:
+    rest-url: ${BACKEND2_REST_URL:http://localhost:8081}
+    grpc:
+      host: ${BACKEND2_GRPC_HOST:localhost}
+      port: ${BACKEND2_GRPC_PORT:9090}
