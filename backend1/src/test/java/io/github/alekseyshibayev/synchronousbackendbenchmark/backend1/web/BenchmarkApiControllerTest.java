@@ -33,7 +33,7 @@ class BenchmarkApiControllerTest {
     @Test
     void runsRestBatchAndReturnsRun() throws Exception {
         when(benchmarkService.run(Protocol.REST, 5, 100))
-                .thenReturn(new BenchmarkRun(Protocol.REST, 5, 12.5, 640, Instant.parse("2026-12-19T10:00:00Z")));
+                .thenReturn(new BenchmarkRun(Protocol.REST, 5, 100, 12.5, 640, Instant.parse("2026-12-19T10:00:00Z")));
 
         mockMvc.perform(post("/api/benchmark-runs")
                         .contentType(MediaType.APPLICATION_JSON)
@@ -44,6 +44,7 @@ class BenchmarkApiControllerTest {
                 .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_JSON))
                 .andExpect(jsonPath("$.protocol").value("REST"))
                 .andExpect(jsonPath("$.requestCount").value(5))
+                .andExpect(jsonPath("$.itemCount").value(100))
                 .andExpect(jsonPath("$.durationMs").value(12.5))
                 .andExpect(jsonPath("$.payloadBytes").value(640))
                 .andExpect(jsonPath("$.createdAt").value("2026-12-19T10:00:00Z"));
@@ -54,7 +55,7 @@ class BenchmarkApiControllerTest {
     @Test
     void runsGrpcBatchAndReturnsRun() throws Exception {
         when(benchmarkService.run(Protocol.GRPC, 7, 25))
-                .thenReturn(new BenchmarkRun(Protocol.GRPC, 7, 8.25, 434, Instant.parse("2026-12-19T10:01:00Z")));
+                .thenReturn(new BenchmarkRun(Protocol.GRPC, 7, 25, 8.25, 434, Instant.parse("2026-12-19T10:01:00Z")));
 
         mockMvc.perform(post("/api/benchmark-runs")
                         .contentType(MediaType.APPLICATION_JSON)
@@ -64,6 +65,7 @@ class BenchmarkApiControllerTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.protocol").value("GRPC"))
                 .andExpect(jsonPath("$.requestCount").value(7))
+                .andExpect(jsonPath("$.itemCount").value(25))
                 .andExpect(jsonPath("$.durationMs").value(8.25))
                 .andExpect(jsonPath("$.payloadBytes").value(434))
                 .andExpect(jsonPath("$.createdAt").value("2026-12-19T10:01:00Z"));

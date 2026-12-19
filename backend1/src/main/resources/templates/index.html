@@ -13,12 +13,11 @@
             <h1>Synchronous Backend Benchmark</h1>
             <p>REST vs gRPC · сравнение времени выполнения и объёма переданных данных на одном стенде</p>
         </div>
-        <span id="run-status" class="status" role="status" aria-live="polite"></span>
     </header>
 
     <div class="layout">
         <aside class="card controls-card">
-            <h2>Параметры запуска</h2>
+            <h2 class="sr-only">Параметры запуска</h2>
             <div class="fields">
                 <div class="field">
                     <label for="count">Количество сообщений</label>
@@ -39,33 +38,73 @@
         </aside>
 
         <section class="card results-card">
-            <h2>Результаты замеров</h2>
-            <div class="table-wrap" role="region" aria-label="Результаты замеров" tabindex="0">
-                <table class="results">
-                    <thead>
-                    <tr>
-                        <th>Тип запроса</th>
-                        <th>Количество запросов</th>
-                        <th>Время выполнения, ms</th>
-                        <th>Размер данных, байт</th>
-                    </tr>
-                    </thead>
-                    <tbody>
-                    <tr th:each="row : ${history}">
-                        <td>
-                            <span class="badge"
-                                  th:classappend="${row.type == 'REST' ? 'badge-rest' : 'badge-grpc'}"
-                                  th:text="${row.type}">REST</span>
-                        </td>
-                        <td th:text="${row.requestCount}">10</td>
-                        <td th:text="${row.durationMs}">42.500</td>
-                        <td th:text="${row.payloadBytes}">0</td>
-                    </tr>
-                    <tr th:if="${#lists.isEmpty(history)}">
-                        <td colspan="4" class="empty">Результатов пока нет — запустите первую пачку.</td>
-                    </tr>
-                    </tbody>
-                </table>
+            <div class="results-head">
+                <h2>Результаты замеров</h2>
+            </div>
+            <div class="results-grid">
+                <section class="table-panel">
+                    <div class="table-panel-head">
+                        <span class="badge badge-rest">REST</span>
+                        <h3>Последние запуски REST</h3>
+                    </div>
+                    <div class="table-wrap" role="region" aria-label="Результаты замеров REST" tabindex="0">
+                        <table class="results">
+                            <thead>
+                            <tr>
+                                <th>Время запуска</th>
+                                <th>Количество сообщений</th>
+                                <th>Элементов в сообщении</th>
+                                <th>Время выполнения, ms</th>
+                                <th>Размер данных, байт</th>
+                            </tr>
+                            </thead>
+                            <tbody>
+                            <tr th:each="row : ${restHistory}">
+                                <td th:text="${row.time}">21:53:54</td>
+                                <td th:text="${row.requestCount}">10</td>
+                                <td th:text="${row.itemCount}">100</td>
+                                <td th:text="${row.durationMs}">42.500</td>
+                                <td th:text="${row.payloadBytes}">0</td>
+                            </tr>
+                            <tr th:if="${#lists.isEmpty(restHistory)}">
+                                <td colspan="5" class="empty">Запусков REST пока нет — запустите первую пачку.</td>
+                            </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+
+                <section class="table-panel">
+                    <div class="table-panel-head">
+                        <span class="badge badge-grpc">gRPC</span>
+                        <h3>Последние запуски gRPC</h3>
+                    </div>
+                    <div class="table-wrap" role="region" aria-label="Результаты замеров gRPC" tabindex="0">
+                        <table class="results">
+                            <thead>
+                            <tr>
+                                <th>Время запуска</th>
+                                <th>Количество сообщений</th>
+                                <th>Элементов в сообщении</th>
+                                <th>Время выполнения, ms</th>
+                                <th>Размер данных, байт</th>
+                            </tr>
+                            </thead>
+                            <tbody>
+                            <tr th:each="row : ${grpcHistory}">
+                                <td th:text="${row.time}">21:53:55</td>
+                                <td th:text="${row.requestCount}">10</td>
+                                <td th:text="${row.itemCount}">100</td>
+                                <td th:text="${row.durationMs}">23.629</td>
+                                <td th:text="${row.payloadBytes}">0</td>
+                            </tr>
+                            <tr th:if="${#lists.isEmpty(grpcHistory)}">
+                                <td colspan="5" class="empty">Запусков gRPC пока нет — запустите первую пачку.</td>
+                            </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
             </div>
         </section>
 

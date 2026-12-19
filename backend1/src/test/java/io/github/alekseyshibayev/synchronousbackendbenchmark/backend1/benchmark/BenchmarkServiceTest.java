@@ -68,6 +68,7 @@ class BenchmarkServiceTest {
         });
         assertThat(run.getProtocol()).isEqualTo(Protocol.REST);
         assertThat(run.getRequestCount()).isEqualTo(3);
+        assertThat(run.getItemCount()).isEqualTo(4);
         assertThat(run.getDurationMs()).isPositive();
         assertThat(run.getPayloadBytes()).isEqualTo(360);
         assertThat(run.getCreatedAt()).isNotNull();
@@ -96,6 +97,7 @@ class BenchmarkServiceTest {
         assertThat(sent).allSatisfy(payload -> assertThat(payload.items()).hasSize(5));
         assertThat(run.getProtocol()).isEqualTo(Protocol.GRPC);
         assertThat(run.getRequestCount()).isEqualTo(2);
+        assertThat(run.getItemCount()).isEqualTo(5);
         assertThat(run.getDurationMs()).isPositive();
         assertThat(run.getPayloadBytes()).isEqualTo(160);
         verify(repository).save(run);

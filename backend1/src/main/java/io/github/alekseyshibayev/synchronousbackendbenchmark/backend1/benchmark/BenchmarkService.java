@@ -38,7 +38,7 @@ public class BenchmarkService {
                     "Ошибка вызова backend2 по " + protocol.getDisplayName() + ": " + rootMessage(e), e);
         }
         double durationMs = (System.nanoTime() - startNanos) / 1_000_000.0;
-        return repository.save(new BenchmarkRun(protocol, count, durationMs, totalPayloadBytes, Instant.now()));
+        return repository.save(new BenchmarkRun(protocol, count, itemCount, durationMs, totalPayloadBytes, Instant.now()));
     }
 
     public static void validateCount(int count) {

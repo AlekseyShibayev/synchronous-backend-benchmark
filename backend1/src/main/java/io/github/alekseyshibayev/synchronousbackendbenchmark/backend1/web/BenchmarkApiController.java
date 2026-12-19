@@ -26,6 +26,7 @@ public class BenchmarkApiController implements BenchmarksApi {
                 .id(run.getId())
                 .protocol(BenchmarkProtocol.fromValue(run.getProtocol().name()))
                 .requestCount(run.getRequestCount())
+                .itemCount(run.getItemCount())
                 .durationMs(run.getDurationMs())
                 .payloadBytes(run.getPayloadBytes())
                 .createdAt(DateTimeFormatter.ISO_INSTANT.format(run.getCreatedAt()));

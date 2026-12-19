@@ -30,6 +30,9 @@ public class BenchmarkRun {
     @Column(name = "request_count", nullable = false)
     private int requestCount;
 
+    @Column(name = "item_count", nullable = false, columnDefinition = "integer default 100")
+    private int itemCount;
+
     @Column(name = "duration_ms", nullable = false)
     private double durationMs;
 
@@ -39,9 +42,11 @@ public class BenchmarkRun {
     @Column(name = "created_at", nullable = false)
     private Instant createdAt;
 
-    public BenchmarkRun(Protocol protocol, int requestCount, double durationMs, long payloadBytes, Instant createdAt) {
+    public BenchmarkRun(Protocol protocol, int requestCount, int itemCount, double durationMs, long payloadBytes,
+                        Instant createdAt) {
         this.protocol = protocol;
         this.requestCount = requestCount;
+        this.itemCount = itemCount;
         this.durationMs = durationMs;
         this.payloadBytes = payloadBytes;
         this.createdAt = createdAt;

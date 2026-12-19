@@ -38,7 +38,8 @@ class BenchmarkPageControllerTest {
         mockMvc.perform(get("/"))
                 .andExpect(status().isOk())
                 .andExpect(view().name("index"))
-                .andExpect(model().attribute("history", hasSize(0)))
+                .andExpect(model().attribute("restHistory", hasSize(0)))
+                .andExpect(model().attribute("grpcHistory", hasSize(0)))
                 .andExpect(content().string(containsString("Synchronous Backend Benchmark")))
                 .andExpect(content().string(containsString("Параметры запуска")))
                 .andExpect(content().string(containsString("Количество сообщений")))
@@ -47,11 +48,15 @@ class BenchmarkPageControllerTest {
                 .andExpect(content().string(containsString("id=\"item-count\"")))
                 .andExpect(content().string(containsString("Запустить REST")))
                 .andExpect(content().string(containsString("Запустить gRPC")))
-                .andExpect(content().string(containsString("Тип запроса")))
-                .andExpect(content().string(containsString("Количество запросов")))
+                .andExpect(content().string(containsString("Последние запуски REST")))
+                .andExpect(content().string(containsString("Последние запуски gRPC")))
+                .andExpect(content().string(containsString("Время запуска")))
+                .andExpect(content().string(containsString("Количество сообщений")))
+                .andExpect(content().string(containsString("Элементов в сообщении")))
                 .andExpect(content().string(containsString("Время выполнения, ms")))
                 .andExpect(content().string(containsString("Размер данных, байт")))
-                .andExpect(content().string(containsString("Результатов пока нет")))
+                .andExpect(content().string(containsString("Запусков REST пока нет")))
+                .andExpect(content().string(containsString("Запусков gRPC пока нет")))
                 .andExpect(content().string(containsString("/js/app.js")))
                 .andExpect(content().string(containsString("Как работает приложение")))
                 .andExpect(content().string(containsString("id=\"request-flow\"")))
@@ -73,21 +78,23 @@ class BenchmarkPageControllerTest {
     }
 
     @Test
-    void showsHistoryRowsNewestFirstWithFormattedDurationAndPayloadBytes() throws Exception {
-        BenchmarkRun newest = new BenchmarkRun(Protocol.GRPC, 5, 1.23456, 640, Instant.parse("2026-12-19T10:00:02Z"));
-        BenchmarkRun older = new BenchmarkRun(Protocol.REST, 10, 42.5, 1280, Instant.parse("2026-12-19T10:00:01Z"));
-        when(repository.findAllByOrderByCreatedAtDescIdDesc()).thenReturn(List.of(newest, older));
+    void showsSeparateHistoryTablesNewestFirstWithTimeItemCountAndFormattedDuration() throws Exception {
+        BenchmarkRun newestGrpc = new BenchmarkRun(
+                Protocol.GRPC, 5, 25, 1.23456, 640, Instant.parse("2026-12-19T10:00:02Z"));
+        BenchmarkRun olderRest = new BenchmarkRun(
+                Protocol.REST, 10, 100, 42.5, 1280, Instant.parse("2026-12-19T10:00:01Z"));
+        when(repository.findAllByOrderByCreatedAtDescIdDesc()).thenReturn(List.of(newestGrpc, olderRest));
 
         mockMvc.perform(get("/"))
                 .andExpect(status().isOk())
-                .andExpect(model().attribute("history", hasSize(2)))
-                .andExpect(model().attribute("history", contains(
-                        new BenchmarkRow("gRPC", 5, "1.235", 640),
-                        new BenchmarkRow("REST", 10, "42.500", 1280))))
-                .andExpect(content().string(containsString("gRPC")))
+                .andExpect(model().attribute("grpcHistory", contains(
+                        new BenchmarkRow("13:00:02", 5, 25, "1.235", 640))))
+                .andExpect(model().attribute("restHistory", contains(
+                        new BenchmarkRow("13:00:01", 10, 100, "42.500", 1280))))
+                .andExpect(content().string(containsString("13:00:01")))
+                .andExpect(content().string(containsString("13:00:02")))
                 .andExpect(content().string(containsString("1.235")))
                 .andExpect(content().string(containsString("640")))
-                .andExpect(content().string(containsString("REST")))
                 .andExpect(content().string(containsString("42.500")))
                 .andExpect(content().string(containsString("1280")));
     }

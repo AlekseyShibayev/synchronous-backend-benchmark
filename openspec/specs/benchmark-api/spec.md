@@ -7,15 +7,22 @@ REST-эндпоинт `backend1` для запуска пачки синхрон
 ## Requirements
 
 ### Requirement: Запуск пачки через REST API
-`backend1` SHALL предоставлять `POST /api/benchmark-runs`, принимающий JSON `{"protocol": "REST" | "GRPC", "count": <целое 1..10000>, "itemCount": <целое 1..1000>}` и возвращающий HTTP 200 с JSON `{"id", "protocol", "requestCount", "durationMs", "payloadBytes", "createdAt"}`, при этом результат замера сохраняется в БД `backend1`. Поле `itemCount` SHALL задавать количество элементов коллекции `items`, которые `backend1` генерирует для каждого отправляемого сообщения.
+`backend1` SHALL предоставлять `POST /api/benchmark-runs`, принимающий JSON с полями `protocol`, `count` и `itemCount`, и возвращающий HTTP 200 с JSON, содержащим `id`, `protocol`, `requestCount`, `itemCount`, `durationMs`, `payloadBytes` и `createdAt`; результат замера сохраняется в БД `backend1`.
 
 #### Scenario: Успешный запуск REST-пачки
 - **WHEN** клиент отправляет `POST /api/benchmark-runs` с телом `{"protocol":"REST","count":5,"itemCount":100}`
-- **THEN** `backend1` выполняет 5 последовательных REST-вызовов `backend2`, в каждом из которых коллекция `items` содержит 100 сгенерированных элементов, сохраняет замер в БД `backend1` и возвращает HTTP 200 с `protocol = "REST"`, `requestCount = 5`, положительными `durationMs` и `payloadBytes` и полем `createdAt`
+- **THEN** `backend1` выполняет 5 последовательных REST-вызовов `backend2`, в каждом из которых коллекция `items` содержит 100 сгенерированных элементов, сохраняет замер в БД `backend1` и возвращает HTTP 200 с `protocol = "REST"`, `requestCount = 5`, `itemCount = 100`, положительными `durationMs` и `payloadBytes` и полем `createdAt`
 
 #### Scenario: Успешный запуск gRPC-пачки
 - **WHEN** клиент отправляет `POST /api/benchmark-runs` с телом `{"protocol":"GRPC","count":7,"itemCount":50}`
-- **THEN** `backend1` выполняет 7 последовательных gRPC-вызовов `MessageService.Echo`, в каждом из которых коллекция `items` содержит 50 сгенерированных элементов, сохраняет замер и возвращает HTTP 200 с `protocol = "GRPC"`, `requestCount = 7`, положительными `durationMs` и `payloadBytes` и полем `createdAt`
+- **THEN** `backend1` выполняет 7 последовательных gRPC-вызовов `MessageService.Echo`, в каждом из которых коллекция `items` содержит 50 сгенерированных элементов, сохраняет замер и возвращает HTTP 200 с `protocol = "GRPC"`, `requestCount = 7`, `itemCount = 50`, положительными `durationMs` и `payloadBytes` и полем `createdAt`
+
+### Requirement: Количество элементов в сообщении
+Поле `itemCount` SHALL задавать количество элементов коллекции `items`, которые `backend1` генерирует для каждого отправляемого сообщения, и SHALL сохраняться вместе с замером.
+
+#### Scenario: Количество элементов сохраняется в замере
+- **WHEN** клиент отправляет `POST /api/benchmark-runs` с `itemCount = 100`
+- **THEN** в БД `backend1` и в ответе API сохраняется `itemCount = 100`
 
 ### Requirement: Валидация запроса запуска
 `backend1` SHALL отклонять запросы с отсутствующим или неверным `protocol`, отсутствующим `count`, `count` вне диапазона 1..10000, нечисловым `count`, отсутствующим `itemCount`, `itemCount` вне диапазона 1..1000 или нечисловым `itemCount`, возвращая HTTP 400 с JSON `{"message": "..."}` без вызова `backend2` и без сохранения замера.

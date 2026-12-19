@@ -141,6 +141,7 @@ components:
         - id
         - protocol
         - requestCount
+        - itemCount
         - durationMs
         - payloadBytes
         - createdAt
@@ -153,6 +154,10 @@ components:
         requestCount:
           type: integer
           format: int32
+        itemCount:
+          type: integer
+          format: int32
+          description: Количество элементов коллекции items в каждом сообщении пачки
         durationMs:
           type: number
           format: double
