@@ -1,5 +1,6 @@
 package io.github.alekseyshibayev.synchronousbackendbenchmark.backend1.preview;
 
+import static org.hamcrest.Matchers.containsString;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -37,11 +38,11 @@ class PreviewApiControllerTest {
                 .andExpect(jsonPath("$.externalId").value("batch-1"))
                 .andExpect(jsonPath("$.text").value("message-batch-1"))
                 .andExpect(jsonPath("$.itemCount").value(5))
-                .andExpect(jsonPath("$.restJson").value(org.hamcrest.Matchers.containsString("externalId")))
+                .andExpect(jsonPath("$.restJson").value(containsString("externalId")))
                 .andExpect(jsonPath("$.restBytes").value(111))
-                .andExpect(jsonPath("$.grpcText").value(org.hamcrest.Matchers.containsString("external_id")))
+                .andExpect(jsonPath("$.grpcText").value(containsString("external_id")))
                 .andExpect(jsonPath("$.grpcBytes").value(88))
-                .andExpect(jsonPath("$.grpcMethod").value(org.hamcrest.Matchers.containsString("MessageService/Echo")));
+                .andExpect(jsonPath("$.grpcMethod").value(containsString("MessageService/Echo")));
     }
 
     @Test
@@ -49,6 +50,6 @@ class PreviewApiControllerTest {
         mockMvc.perform(get("/api/payload-preview").param("itemCount", "0"))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.message")
-                        .value(org.hamcrest.Matchers.containsString("от 1 до 1000")));
+                        .value(containsString("от 1 до 1000")));
     }
 }

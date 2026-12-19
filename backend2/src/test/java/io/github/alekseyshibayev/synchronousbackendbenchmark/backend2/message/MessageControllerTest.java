@@ -59,90 +59,70 @@ class MessageControllerTest {
 
     @Test
     void rejectsBlankTextWithBadRequest() throws Exception {
-        mockMvc.perform(post("/api/messages")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content("""
-                                {"externalId":"run-1","text":" ","items":[{"key":"item-1","value":"value-1"}]}
-                                """))
-                .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.message", containsString("text")));
+        assertBadRequest("""
+                {"externalId":"run-1","text":" ","items":[{"key":"item-1","value":"value-1"}]}
+                """, "text");
 
         verify(messageService, never()).process(anyString(), anyString(), anyList());
     }
 
     @Test
     void rejectsMissingTextWithBadRequest() throws Exception {
-        mockMvc.perform(post("/api/messages")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content("""
-                                {"externalId":"run-1","items":[{"key":"item-1","value":"value-1"}]}
-                                """))
-                .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.message", containsString("text")));
+        assertBadRequest("""
+                {"externalId":"run-1","items":[{"key":"item-1","value":"value-1"}]}
+                """, "text");
 
         verify(messageService, never()).process(anyString(), anyString(), anyList());
     }
 
     @Test
     void rejectsMissingItemsWithBadRequest() throws Exception {
-        mockMvc.perform(post("/api/messages")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content("""
-                                {"externalId":"run-1","text":"hello"}
-                                """))
-                .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.message", containsString("items")));
+        assertBadRequest("""
+                {"externalId":"run-1","text":"hello"}
+                """, "items");
 
         verifyNoInteractions(messageService);
     }
 
     @Test
     void rejectsEmptyItemsWithBadRequest() throws Exception {
-        mockMvc.perform(post("/api/messages")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content("""
-                                {"externalId":"run-1","text":"hello","items":[]}
-                                """))
-                .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.message", containsString("items")));
+        assertBadRequest("""
+                {"externalId":"run-1","text":"hello","items":[]}
+                """, "items");
 
         verifyNoInteractions(messageService);
     }
 
     @Test
     void rejectsBlankItemFieldWithBadRequest() throws Exception {
-        mockMvc.perform(post("/api/messages")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content("""
-                                {"externalId":"run-1","text":"hello","items":[{"key":" ","value":"value-1"}]}
-                                """))
-                .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.message", containsString("items")));
+        assertBadRequest("""
+                {"externalId":"run-1","text":"hello","items":[{"key":" ","value":"value-1"}]}
+                """, "items");
 
         verifyNoInteractions(messageService);
     }
 
     @Test
     void rejectsBlankExternalIdWithBadRequest() throws Exception {
-        mockMvc.perform(post("/api/messages")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content("""
-                                {"externalId":" ","text":"hello","items":[{"key":"item-1","value":"value-1"}]}
-                                """))
-                .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.message", containsString("externalId")));
+        assertBadRequest("""
+                {"externalId":" ","text":"hello","items":[{"key":"item-1","value":"value-1"}]}
+                """, "externalId");
 
         verifyNoInteractions(messageService);
     }
 
     @Test
     void rejectsMalformedJsonWithBadRequest() throws Exception {
-        mockMvc.perform(post("/api/messages")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content("{not-json"))
-                .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.message", containsString("Некорректный JSON")));
+        assertBadRequest("{not-json", "Некорректный JSON");
 
         verifyNoInteractions(messageService);
+    }
+
+    private void assertBadRequest(String json, String expectedMessageFragment) throws Exception {
+        mockMvc.perform(post("/api/messages")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(json))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.message", containsString(expectedMessageFragment)));
     }
 }

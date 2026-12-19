@@ -41,9 +41,10 @@ public class BenchmarkService {
         return repository.save(new BenchmarkRun(protocol, count, itemCount, durationMs, totalPayloadBytes, Instant.now()));
     }
 
-    public static void validateCount(int count) {
+    private static void validateCount(int count) {
         if (count < MIN_COUNT || count > MAX_COUNT) {
-            throw new IllegalArgumentException("Количество сообщений должно быть от 1 до 10000");
+            throw new IllegalArgumentException("Количество сообщений должно быть от "
+                    + MIN_COUNT + " до " + MAX_COUNT);
         }
     }
 

@@ -128,7 +128,7 @@ function ellipsisLine() {
     return {ellipsis: true};
 }
 
-function buildRestLines(restJson, itemCount) {
+function buildRestLines(restJson) {
     let payload;
     try {
         payload = JSON.parse(restJson);
@@ -191,12 +191,10 @@ async function loadPreview() {
     const itemInput = document.getElementById('item-count');
     const rawItemValue = itemInput ? itemInput.value.trim() : '';
     let previewUrl = '/api/payload-preview';
-    let requestedItemCount = null;
     if (rawItemValue !== '') {
         const itemCount = Number(rawItemValue);
         if (Number.isInteger(itemCount) && itemCount >= 1 && itemCount <= 1000) {
             previewUrl += '?itemCount=' + encodeURIComponent(itemCount);
-            requestedItemCount = itemCount;
         }
     }
     try {
@@ -205,8 +203,7 @@ async function loadPreview() {
             throw new Error('HTTP ' + response.status);
         }
         const data = await response.json();
-        const itemCount = requestedItemCount ?? data.itemCount;
-        renderPreview(restBox, restGutter, buildRestLines(data.restJson, itemCount), highlightJsonLine);
+        renderPreview(restBox, restGutter, buildRestLines(data.restJson), highlightJsonLine);
     } catch (error) {
         const message = 'Не удалось загрузить пример: ' + error.message;
         showPreviewMessage(restBox, restGutter, message);

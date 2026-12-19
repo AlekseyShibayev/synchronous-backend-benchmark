@@ -57,11 +57,6 @@ body {
     font-size: 13px;
 }
 
-.status {
-    font-size: 12px;
-    color: var(--muted);
-}
-
 .layout {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
@@ -561,12 +556,6 @@ button:focus-visible,
     color: var(--rest);
 }
 
-.preview-grid {
-    display: flex;
-    flex-direction: column;
-    gap: 14px;
-}
-
 .preview-panel {
     display: grid;
     grid-template-columns: 42px minmax(0, 1fr);
@@ -643,10 +632,6 @@ button:focus-visible,
     white-space: pre;
 }
 
-code {
-    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-}
-
 @media (max-width: 900px) {
     .results-grid {
         grid-template-columns: 1fr;
@@ -666,7 +651,6 @@ code {
         padding: 20px 14px 36px;
     }
 
-    .info-card .card,
     .card {
         padding: 14px;
     }

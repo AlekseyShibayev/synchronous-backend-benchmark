@@ -40,9 +40,7 @@ services:
     restart: unless-stopped
     environment:
       DB_URL: jdbc:postgresql://db2:5432/benchmark2
-      DB_USERNAME: benchmark
       DB_PASSWORD: ${DB_PASSWORD:-benchmark}
-      GRPC_PORT: 9090
     depends_on:
       db2:
         condition: service_healthy
@@ -60,11 +58,9 @@ services:
     restart: unless-stopped
     environment:
       DB_URL: jdbc:postgresql://db1:5432/benchmark1
-      DB_USERNAME: benchmark
       DB_PASSWORD: ${DB_PASSWORD:-benchmark}
       BACKEND2_REST_URL: http://backend2:8081
       BACKEND2_GRPC_HOST: backend2
-      BACKEND2_GRPC_PORT: 9090
     ports:
       - "8080:8080"
     depends_on:

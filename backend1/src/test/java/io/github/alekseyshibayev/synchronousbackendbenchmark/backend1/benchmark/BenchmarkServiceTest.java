@@ -19,9 +19,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.ArgumentCaptor;
-import org.mockito.InOrder;
 import org.mockito.Mock;
-import org.mockito.Mockito;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 @ExtendWith(MockitoExtension.class)
@@ -88,10 +86,7 @@ class BenchmarkServiceTest {
 
         verify(grpcMessageClient, times(2)).send(payloads.capture());
         verifyNoInteractions(restMessageClient);
-        InOrder order = Mockito.inOrder(grpcMessageClient);
         List<MessagePayload> sent = payloads.getAllValues();
-        order.verify(grpcMessageClient).send(sent.get(0));
-        order.verify(grpcMessageClient).send(sent.get(1));
         assertThat(sent.get(0).externalId()).endsWith("-1");
         assertThat(sent.get(1).externalId()).endsWith("-2");
         assertThat(sent).allSatisfy(payload -> assertThat(payload.items()).hasSize(5));

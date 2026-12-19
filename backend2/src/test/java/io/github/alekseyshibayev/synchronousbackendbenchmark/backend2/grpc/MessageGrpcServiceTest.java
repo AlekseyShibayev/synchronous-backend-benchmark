@@ -3,6 +3,7 @@ package io.github.alekseyshibayev.synchronousbackendbenchmark.backend2.grpc;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.anyList;
 import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
@@ -49,10 +50,7 @@ class MessageGrpcServiceTest {
 
         grpcService.echo(validRequest("run-1", " ").build(), observer);
 
-        assertThat(observer.response).isNull();
-        assertThat(observer.error).isInstanceOf(StatusRuntimeException.class);
-        assertThat(Status.fromThrowable(observer.error).getCode()).isEqualTo(Status.Code.INVALID_ARGUMENT);
-        verify(messageService, never()).process(anyString(), anyString(), anyList());
+        assertInvalidArgument(observer);
     }
 
     @Test
@@ -61,9 +59,7 @@ class MessageGrpcServiceTest {
 
         grpcService.echo(EchoRequest.newBuilder().setExternalId("run-1").setText("hello").build(), observer);
 
-        assertThat(observer.response).isNull();
-        assertThat(Status.fromThrowable(observer.error).getCode()).isEqualTo(Status.Code.INVALID_ARGUMENT);
-        verify(messageService, never()).process(anyString(), anyString(), anyList());
+        assertInvalidArgument(observer);
     }
 
     @Test
@@ -77,16 +73,12 @@ class MessageGrpcServiceTest {
                         .setValue("value-1"))
                 .build(), observer);
 
-        assertThat(observer.response).isNull();
-        assertThat(Status.fromThrowable(observer.error).getCode()).isEqualTo(Status.Code.INVALID_ARGUMENT);
-        verify(messageService, never()).process(anyString(), anyString(), anyList());
+        assertInvalidArgument(observer);
     }
 
     @Test
     void mapsStorageFailureToInternalError() {
-        when(messageService.process(org.mockito.ArgumentMatchers.eq("run-1"),
-                org.mockito.ArgumentMatchers.eq("hello"),
-                anyList()))
+        when(messageService.process(eq("run-1"), eq("hello"), anyList()))
                 .thenThrow(new IllegalStateException("db down"));
         CapturingObserver observer = new CapturingObserver();
 
@@ -94,6 +86,13 @@ class MessageGrpcServiceTest {
 
         assertThat(observer.response).isNull();
         assertThat(Status.fromThrowable(observer.error).getCode()).isEqualTo(Status.Code.INTERNAL);
+    }
+
+    private void assertInvalidArgument(CapturingObserver observer) {
+        assertThat(observer.response).isNull();
+        assertThat(observer.error).isInstanceOf(StatusRuntimeException.class);
+        assertThat(Status.fromThrowable(observer.error).getCode()).isEqualTo(Status.Code.INVALID_ARGUMENT);
+        verify(messageService, never()).process(anyString(), anyString(), anyList());
     }
 
     private static EchoRequest.Builder validRequest(String externalId, String text) {

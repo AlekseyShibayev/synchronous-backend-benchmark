@@ -1,6 +1,7 @@
 package io.github.alekseyshibayev.synchronousbackendbenchmark.backend2.web;
 
 import io.github.alekseyshibayev.synchronousbackendbenchmark.backend2.api.model.ErrorResponse;
+import io.github.alekseyshibayev.synchronousbackendbenchmark.common.message.MessageContract;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
@@ -18,7 +19,9 @@ public class ApiExceptionHandler {
         String message = "Некорректное тело запроса";
         if (fieldError != null) {
             if (fieldError.getField().startsWith("items")) {
-                message = "Поле items обязательно: от 1 до 1000 элементов с непустыми key (до 100 символов) и value (до 500 символов)";
+                message = "Поле items обязательно: от " + MessageContract.MIN_ITEM_COUNT + " до "
+                        + MessageContract.MAX_ITEM_COUNT
+                        + " элементов с непустыми key (до 100 символов) и value (до 500 символов)";
             } else {
                 message = switch (fieldError.getField()) {
                     case "externalId" -> "Поле externalId обязательно, не должно быть пустым и длиннее 100 символов";

@@ -2,6 +2,8 @@ package io.github.alekseyshibayev.synchronousbackendbenchmark.backend1.web;
 
 import io.github.alekseyshibayev.synchronousbackendbenchmark.backend1.api.model.ErrorResponse;
 import io.github.alekseyshibayev.synchronousbackendbenchmark.backend1.benchmark.BenchmarkExecutionException;
+import io.github.alekseyshibayev.synchronousbackendbenchmark.backend1.benchmark.BenchmarkService;
+import io.github.alekseyshibayev.synchronousbackendbenchmark.common.message.MessageContract;
 import jakarta.validation.ConstraintViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -20,8 +22,10 @@ public class ApiExceptionHandler {
         String message = "Некорректный запрос";
         if (fieldError != null) {
             message = switch (fieldError.getField()) {
-                case "count" -> "Количество сообщений должно быть от 1 до 10000";
-                case "itemCount" -> "Количество элементов в сообщении должно быть от 1 до 1000";
+                case "count" -> "Количество сообщений должно быть от "
+                        + BenchmarkService.MIN_COUNT + " до " + BenchmarkService.MAX_COUNT;
+                case "itemCount" -> "Количество элементов в сообщении должно быть от "
+                        + MessageContract.MIN_ITEM_COUNT + " до " + MessageContract.MAX_ITEM_COUNT;
                 case "protocol" -> "Укажите протокол REST или GRPC";
                 default -> fieldError.getDefaultMessage() == null ? message : fieldError.getDefaultMessage();
             };
@@ -39,7 +43,8 @@ public class ApiExceptionHandler {
         boolean itemCountViolation = exception.getConstraintViolations().stream()
                 .anyMatch(violation -> violation.getPropertyPath().toString().endsWith("itemCount"));
         String message = itemCountViolation
-                ? "Количество элементов в сообщении должно быть от 1 до 1000"
+                ? "Количество элементов в сообщении должно быть от "
+                        + MessageContract.MIN_ITEM_COUNT + " до " + MessageContract.MAX_ITEM_COUNT
                 : "Некорректный запрос";
         return error(HttpStatus.BAD_REQUEST, message);
     }

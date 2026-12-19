@@ -1,8 +1,16 @@
 **/build/
 **/.gradle/
+**/src/test/
 .idea/
 .git/
 .agents/
 openspec/
-.env
+docs/
+gradle/
+gradlew
+gradlew.bat
+docker-compose.yml
+LICENSE
 *.md
+.env
+.env.*
