@@ -9,183 +9,199 @@
 <body>
 <main class="page">
     <header class="hero">
-        <h1>Synchronous Backend Benchmark</h1>
-        <p>Сравнение синхронного обмена сообщениями между двумя бекендами по REST и gRPC</p>
+        <div>
+            <h1>Synchronous Backend Benchmark</h1>
+            <p>REST vs gRPC · время и объём данных</p>
+        </div>
+        <span id="run-status" class="status" role="status" aria-live="polite"></span>
     </header>
 
-    <section class="card">
-        <div class="section-head">
-            <h2>Как работает приложение</h2>
-            <div class="head-controls">
-                <button type="button" class="btn-secondary" aria-expanded="false" aria-controls="info-content"
-                        onclick="toggleBlock('info-content', this)">Развернуть</button>
-            </div>
-        </div>
-        <div id="info-content" class="collapsible-content" hidden>
-            <div class="request-flow" id="request-flow">
-                <div class="request-flow-item" data-link="front-backend1">
-                    <div class="flow-row request">
-                        <span class="flow-party" data-node="front">Браузер</span>
-                        <span class="flow-arrow">
-                            <span class="flow-line"><span class="packet"></span></span>
-                            <span class="flow-caption">HTTP-запрос</span>
-                        </span>
-                        <span class="flow-party" data-node="backend1">backend1</span>
-                    </div>
-                    <div class="flow-row response">
-                        <span class="flow-party">Браузер</span>
-                        <span class="flow-arrow">
-                            <span class="flow-line"><span class="packet"></span></span>
-                            <span class="flow-caption">HTTP-ответ (HTML или JSON)</span>
-                        </span>
-                        <span class="flow-party" data-node="backend1">backend1</span>
-                    </div>
+    <div class="layout">
+        <aside class="card controls-card">
+            <h2>Параметры запуска</h2>
+            <div class="fields">
+                <div class="field">
+                    <label for="count">Количество сообщений</label>
+                    <input id="count" name="count" type="number" min="1" max="10000" step="1" value="10">
                 </div>
-                <div class="request-flow-item" data-link="backend1-db1">
-                    <div class="flow-row request">
-                        <span class="flow-party" data-node="backend1">backend1</span>
-                        <span class="flow-arrow">
-                            <span class="flow-line"><span class="packet"></span></span>
-                            <span class="flow-caption">SQL-запрос (история замеров)</span>
-                        </span>
-                        <span class="flow-party" data-node="database1">db1</span>
-                    </div>
-                    <div class="flow-row response">
-                        <span class="flow-party" data-node="backend1">backend1</span>
-                        <span class="flow-arrow">
-                            <span class="flow-line"><span class="packet"></span></span>
-                            <span class="flow-caption">результат запроса</span>
-                        </span>
-                        <span class="flow-party" data-node="database1">db1</span>
-                    </div>
-                </div>
-                <div class="request-flow-item" data-link="backend1-backend2">
-                    <div class="flow-row request">
-                        <span class="flow-party" data-node="backend1">backend1</span>
-                        <span class="flow-arrow">
-                            <span class="flow-line"><span class="packet"></span></span>
-                            <span class="flow-caption" id="active-protocol-label">REST / gRPC запрос</span>
-                        </span>
-                        <span class="flow-party" data-node="backend2">backend2</span>
-                    </div>
-                    <div class="flow-row response">
-                        <span class="flow-party" data-node="backend1">backend1</span>
-                        <span class="flow-arrow">
-                            <span class="flow-line"><span class="packet"></span></span>
-                            <span class="flow-caption">echo-ответ (JSON или protobuf)</span>
-                        </span>
-                        <span class="flow-party" data-node="backend2">backend2</span>
-                    </div>
-                </div>
-                <div class="request-flow-item" data-link="backend2-db2">
-                    <div class="flow-row request">
-                        <span class="flow-party" data-node="backend2">backend2</span>
-                        <span class="flow-arrow">
-                            <span class="flow-line"><span class="packet"></span></span>
-                            <span class="flow-caption">SQL-запрос (сохранение сообщения)</span>
-                        </span>
-                        <span class="flow-party" data-node="database2">db2</span>
-                    </div>
-                    <div class="flow-row response">
-                        <span class="flow-party" data-node="backend2">backend2</span>
-                        <span class="flow-arrow">
-                            <span class="flow-line"><span class="packet"></span></span>
-                            <span class="flow-caption">подтверждение</span>
-                        </span>
-                        <span class="flow-party" data-node="database2">db2</span>
-                    </div>
+                <div class="field">
+                    <label for="item-count">Количество элементов в сообщении</label>
+                    <input id="item-count" name="itemCount" type="number" min="1" max="1000" step="1" value="100">
                 </div>
             </div>
-            <p class="hint">Во время запуска пачки активные запросы и ответы подсвечиваются цветом выбранного протокола.</p>
+            <div class="actions">
+                <button type="button" data-protocol="REST" class="btn btn-rest"
+                        onclick="runBenchmark('REST')">Запустить REST</button>
+                <button type="button" data-protocol="GRPC" class="btn btn-grpc"
+                        onclick="runBenchmark('GRPC')">Запустить gRPC</button>
+            </div>
+            <div id="error" class="alert" role="alert" hidden></div>
+            <p class="hint">Сообщения внутри пачки отправляются последовательно; backend1 сам генерирует коллекцию элементов каждого сообщения. Время измеряется на backend1.</p>
+        </aside>
 
-            <div class="preview-section">
-                <div class="section-head">
-                    <h3>Как выглядят отправляемые сообщения</h3>
-                    <button type="button" class="btn-secondary" onclick="loadPreview()">Обновить пример</button>
+        <section class="card results-card">
+            <h2>Результаты замеров</h2>
+            <div class="compare" th:if="${latestRest != null or latestGrpc != null}">
+                <div class="metric metric-rest" th:if="${latestRest != null}">
+                    <div class="metric-label">REST · <span th:text="${latestRest.requestCount}">10</span> сообщений</div>
+                    <div class="metric-value"><span th:text="${latestRest.durationMs}">42.500</span> мс · <span th:text="${latestRest.payloadBytes}">1110</span> Б</div>
                 </div>
-                <p class="hint">Пример первого сообщения новой пачки с текущим количеством элементов коллекции. Сначала показан JSON для REST, под ним — аналог для gRPC (бинарный protobuf, ниже его текстовое представление).</p>
-                <div class="preview-grid">
-                    <article class="preview-card">
-                        <header>
-                            <span class="badge badge-rest">REST</span>
-                            <code>POST /api/messages</code>
-                            <span id="preview-rest-size" class="size-badge">—</span>
-                        </header>
-                        <pre id="preview-rest-json" class="code-block">Загрузка примера…</pre>
-                        <footer>
-                            <span>Content-Type: application/json</span>
-                            <span>размер — компактного тела в сети</span>
-                        </footer>
-                    </article>
-                    <article class="preview-card">
-                        <header>
-                            <span class="badge badge-grpc">gRPC</span>
-                            <code id="preview-grpc-method">MessageService/Echo</code>
-                            <span id="preview-grpc-size" class="size-badge">—</span>
-                        </header>
-                        <pre id="preview-grpc-text" class="code-block">Загрузка примера…</pre>
-                        <footer>
-                            <span>protobuf EchoRequest</span>
-                            <span>unary · binary</span>
-                        </footer>
-                    </article>
+                <div class="metric metric-grpc" th:if="${latestGrpc != null}">
+                    <div class="metric-label">gRPC · <span th:text="${latestGrpc.requestCount}">10</span> сообщений</div>
+                    <div class="metric-value"><span th:text="${latestGrpc.durationMs}">18.200</span> мс · <span th:text="${latestGrpc.payloadBytes}">480</span> Б</div>
                 </div>
             </div>
-        </div>
-    </section>
-
-    <section class="card">
-        <h2>Параметры запуска</h2>
-        <div class="fields">
-            <div class="field">
-                <label for="count">Количество сообщений</label>
-                <input id="count" name="count" type="number" min="1" max="10000" step="1" value="10">
+            <p class="verdict" th:if="${comparisonText != null}" th:text="${comparisonText}">gRPC быстрее в 2,3× · данных меньше на 57%</p>
+            <div class="table-wrap">
+                <table class="results">
+                    <thead>
+                    <tr>
+                        <th>Тип запроса</th>
+                        <th>Количество запросов</th>
+                        <th>Время выполнения, ms</th>
+                        <th>Размер данных, байт</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="row : ${history}">
+                        <td>
+                            <span class="badge"
+                                  th:classappend="${row.type == 'REST' ? 'badge-rest' : 'badge-grpc'}"
+                                  th:text="${row.type}">REST</span>
+                        </td>
+                        <td th:text="${row.requestCount}">10</td>
+                        <td th:text="${row.durationMs}">42.500</td>
+                        <td th:text="${row.payloadBytes}">0</td>
+                    </tr>
+                    <tr th:if="${#lists.isEmpty(history)}">
+                        <td colspan="4" class="empty">Результатов пока нет — запустите первую пачку.</td>
+                    </tr>
+                    </tbody>
+                </table>
             </div>
-            <div class="field">
-                <label for="item-count">Количество элементов в сообщении</label>
-                <input id="item-count" name="itemCount" type="number" min="1" max="1000" step="1" value="100">
-            </div>
-        </div>
-        <div class="actions">
-            <button type="button" data-protocol="REST" class="btn btn-rest"
-                    onclick="runBenchmark('REST')">Запустить REST</button>
-            <button type="button" data-protocol="GRPC" class="btn btn-grpc"
-                    onclick="runBenchmark('GRPC')">Запустить gRPC</button>
-        </div>
-        <div id="error" class="alert" role="alert" hidden></div>
-        <p class="hint">Сообщения внутри пачки отправляются последовательно; backend1 сам генерирует коллекцию элементов каждого сообщения. Время измеряется на backend1.</p>
-    </section>
+        </section>
 
-    <section class="card">
-        <h2>Результаты замеров</h2>
-        <div class="table-wrap">
-            <table class="results">
-                <thead>
-                <tr>
-                    <th>Тип запроса</th>
-                    <th>Количество запросов</th>
-                    <th>Время выполнения, ms</th>
-                    <th>Размер данных, байт</th>
-                </tr>
-                </thead>
-                <tbody>
-                <tr th:each="row : ${history}">
-                    <td>
-                        <span class="badge"
-                              th:classappend="${row.type == 'REST' ? 'badge-rest' : 'badge-grpc'}"
-                              th:text="${row.type}">REST</span>
-                    </td>
-                    <td th:text="${row.requestCount}">10</td>
-                    <td th:text="${row.durationMs}">42.500</td>
-                    <td th:text="${row.payloadBytes}">0</td>
-                </tr>
-                <tr th:if="${#lists.isEmpty(history)}">
-                    <td colspan="4" class="empty">Результатов пока нет — запустите первую пачку.</td>
-                </tr>
-                </tbody>
-            </table>
-        </div>
-    </section>
+        <section class="card info-card">
+            <div class="section-head">
+                <h2>Как работает приложение</h2>
+                <div class="head-controls">
+                    <button type="button" class="btn-secondary" aria-expanded="false" aria-controls="info-content"
+                            onclick="toggleBlock('info-content', this)">Развернуть</button>
+                </div>
+            </div>
+            <div id="info-content" class="collapsible-content" hidden>
+                <div class="request-flow" id="request-flow">
+                    <div class="request-flow-item" data-link="front-backend1">
+                        <div class="flow-row request">
+                            <span class="flow-party" data-node="front">Браузер</span>
+                            <span class="flow-arrow">
+                                <span class="flow-line"><span class="packet"></span></span>
+                                <span class="flow-caption">HTTP-запрос</span>
+                            </span>
+                            <span class="flow-party" data-node="backend1">backend1</span>
+                        </div>
+                        <div class="flow-row response">
+                            <span class="flow-party">Браузер</span>
+                            <span class="flow-arrow">
+                                <span class="flow-line"><span class="packet"></span></span>
+                                <span class="flow-caption">HTTP-ответ (HTML или JSON)</span>
+                            </span>
+                            <span class="flow-party" data-node="backend1">backend1</span>
+                        </div>
+                    </div>
+                    <div class="request-flow-item" data-link="backend1-db1">
+                        <div class="flow-row request">
+                            <span class="flow-party" data-node="backend1">backend1</span>
+                            <span class="flow-arrow">
+                                <span class="flow-line"><span class="packet"></span></span>
+                                <span class="flow-caption">SQL-запрос (история замеров)</span>
+                            </span>
+                            <span class="flow-party" data-node="database1">db1</span>
+                        </div>
+                        <div class="flow-row response">
+                            <span class="flow-party" data-node="backend1">backend1</span>
+                            <span class="flow-arrow">
+                                <span class="flow-line"><span class="packet"></span></span>
+                                <span class="flow-caption">результат запроса</span>
+                            </span>
+                            <span class="flow-party" data-node="database1">db1</span>
+                        </div>
+                    </div>
+                    <div class="request-flow-item" data-link="backend1-backend2">
+                        <div class="flow-row request">
+                            <span class="flow-party" data-node="backend1">backend1</span>
+                            <span class="flow-arrow">
+                                <span class="flow-line"><span class="packet"></span></span>
+                                <span class="flow-caption" id="active-protocol-label">REST / gRPC запрос</span>
+                            </span>
+                            <span class="flow-party" data-node="backend2">backend2</span>
+                        </div>
+                        <div class="flow-row response">
+                            <span class="flow-party" data-node="backend1">backend1</span>
+                            <span class="flow-arrow">
+                                <span class="flow-line"><span class="packet"></span></span>
+                                <span class="flow-caption">echo-ответ (JSON или protobuf)</span>
+                            </span>
+                            <span class="flow-party" data-node="backend2">backend2</span>
+                        </div>
+                    </div>
+                    <div class="request-flow-item" data-link="backend2-db2">
+                        <div class="flow-row request">
+                            <span class="flow-party" data-node="backend2">backend2</span>
+                            <span class="flow-arrow">
+                                <span class="flow-line"><span class="packet"></span></span>
+                                <span class="flow-caption">SQL-запрос (сохранение сообщения)</span>
+                            </span>
+                            <span class="flow-party" data-node="database2">db2</span>
+                        </div>
+                        <div class="flow-row response">
+                            <span class="flow-party" data-node="backend2">backend2</span>
+                            <span class="flow-arrow">
+                                <span class="flow-line"><span class="packet"></span></span>
+                                <span class="flow-caption">подтверждение</span>
+                            </span>
+                            <span class="flow-party" data-node="database2">db2</span>
+                        </div>
+                    </div>
+                </div>
+                <p class="hint">Во время запуска пачки активные запросы и ответы подсвечиваются цветом выбранного протокола.</p>
+
+                <div class="preview-section">
+                    <div class="section-head">
+                        <h3>Как выглядят отправляемые сообщения</h3>
+                        <button type="button" class="btn-secondary" onclick="loadPreview()">Обновить пример</button>
+                    </div>
+                    <p class="hint">Пример первого сообщения новой пачки с текущим количеством элементов коллекции. Сначала показан JSON для REST, под ним — аналог для gRPC (бинарный protobuf, ниже его текстовое представление).</p>
+                    <div class="preview-grid">
+                        <article class="preview-card">
+                            <header>
+                                <span class="badge badge-rest">REST</span>
+                                <code>POST /api/messages</code>
+                                <span id="preview-rest-size" class="size-badge">—</span>
+                            </header>
+                            <pre id="preview-rest-json" class="code-block">Загрузка примера…</pre>
+                            <footer>
+                                <span>Content-Type: application/json</span>
+                                <span>размер — компактного тела в сети</span>
+                            </footer>
+                        </article>
+                        <article class="preview-card">
+                            <header>
+                                <span class="badge badge-grpc">gRPC</span>
+                                <code id="preview-grpc-method">MessageService/Echo</code>
+                                <span id="preview-grpc-size" class="size-badge">—</span>
+                            </header>
+                            <pre id="preview-grpc-text" class="code-block">Загрузка примера…</pre>
+                            <footer>
+                                <span>protobuf EchoRequest</span>
+                                <span>unary · binary</span>
+                            </footer>
+                        </article>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
 </main>
 <script th:src="@{/js/app.js}" src="/js/app.js"></script>
 </body>
