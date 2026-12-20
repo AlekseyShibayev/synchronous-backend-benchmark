@@ -4,6 +4,10 @@
 
 ![Результаты замеров REST и gRPC](docs/benchmark-results-table.png)
 
+Схема взаимодействия backend1 и backend2:
+
+![Схема взаимодействия backend1 и backend2](docs/backend-interaction-scheme.png)
+
 ## Запуск
 
 Нужны Docker и Docker Compose v2.
